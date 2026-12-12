@@ -25,62 +25,78 @@ if(window.__isNative){
     setTimeout(hide,8000);
   })();
 }
+// App 夜間模式：自動（跟手機設定）／淺色／深色，選擇存在本機。只在 App 內作用，網頁版不加 dark class、外觀不變
+if(window.__isNative){
+  (function(){
+    var mode='auto';try{mode=localStorage.getItem('themeMode')||'auto';}catch(e){}
+    var mq=window.matchMedia('(prefers-color-scheme: dark)');
+    window.__themeMode=mode;
+    window.__applyTheme=function(){
+      var d=window.__themeMode==='dark'||(window.__themeMode==='auto'&&mq.matches);
+      document.documentElement.classList.toggle('dark',d);
+      try{var SB=window.Capacitor.Plugins.StatusBar;if(SB)SB.setStyle({style:d?'DARK':'LIGHT'});}catch(e){}
+      if(typeof updateThemeBtn==='function')updateThemeBtn();
+    };
+    if(mq.addEventListener)mq.addEventListener('change',window.__applyTheme);else if(mq.addListener)mq.addListener(window.__applyTheme);
+    window.__applyTheme();
+  })();
+}
 document.write('<script src="' + (window.__isNative ? 'lib/lunar.js' : 'https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js') + '"><\/script>');
 </script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 /* 關掉 iOS 雙擊放大（連點按鈕、翻頁時不會突然放大），兩指縮放保留 */
 html,body,*{touch-action:manipulation}
-body{background:#f5f5f5;color:#1a1a1a;font-family:'M PLUS Rounded 1c',sans-serif;min-height:100vh;padding:env(safe-area-inset-top,0px) 0 calc(60px + env(safe-area-inset-bottom,0px))}
-.page{max-width:480px;margin:0 auto;background:#fff;min-height:100vh}
+body{background:var(--b-f5f5f5,#f5f5f5);color:var(--t-1a1a1a,#1a1a1a);font-family:'M PLUS Rounded 1c',sans-serif;min-height:100vh;padding:env(safe-area-inset-top,0px) 0 calc(60px + env(safe-area-inset-bottom,0px))}
+.page{max-width:480px;margin:0 auto;background:var(--b-ffffff,#fff);min-height:100vh}
 /* 瀏海／動態島區域（App 與主畫面網頁 App）：蓋一條白色固定橫條，避免露出灰底、捲動時內容跑到狀態列後面；一般瀏覽器 inset 為 0 不受影響 */
-body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#fff;z-index:99;pointer-events:none}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--b-ffffff,#fff);z-index:99;pointer-events:none}
 /* 手機寬度內容已滿版，灰底只會在底部留白處露出成色差，改白底；平板／桌面兩側灰邊不變 */
-@media(max-width:480px){body{background:#fff}}
+@media(max-width:480px){body{background:var(--b-ffffff,#fff)}}
 .header{padding:32px 24px 20px;text-align:center;position:relative}
-.lang-btn{position:absolute;top:32px;right:20px;font-size:12px;color:#999;border:1px solid #ddd;border-radius:14px;padding:4px 14px;min-width:44px;text-align:center;cursor:pointer;background:#fff;font-family:'M PLUS Rounded 1c',sans-serif;letter-spacing:.05em;transition:all .15s}
-.lang-btn:hover{color:#555;border-color:#bbb}
+.lang-btn{position:absolute;top:32px;right:20px;font-size:12px;color:var(--t-999999,#999);border:1px solid var(--l-dddddd,#ddd);border-radius:14px;padding:4px 14px;min-width:44px;text-align:center;cursor:pointer;background:var(--b-ffffff,#fff);font-family:'M PLUS Rounded 1c',sans-serif;letter-spacing:.05em;transition:all .15s}
+.lang-btn:hover{color:var(--t-555555,#555);border-color:var(--l-bbbbbb,#bbb)}
 .input-area{padding:0 20px 20px}
-.input-note{font-size:13px;color:#777;margin-bottom:16px;line-height:1.6;text-align:center}
+.input-note{font-size:13px;color:var(--t-777777,#777);margin-bottom:16px;line-height:1.6;text-align:center}
 .input-row{display:flex;gap:10px;margin-bottom:10px;width:100%}
 .input-group{display:flex;flex-direction:column;gap:4px;min-width:0}
-.input-group label{font-size:11px;color:#999;letter-spacing:.05em;text-align:center;display:block}
-.input-group input{border:1px solid #ddd;border-radius:6px;padding:10px 4px;font-size:16px;font-family:'MPLUS1Code',monospace;color:#1a1a1a;outline:none;background:#fff;width:100%;text-align:center}
-.input-group input:focus{border-color:#666}
-.input-group input.invalid{border-color:#e74c3c;background:#fff5f5}
-.input-group input::placeholder{color:#ccc}
+.input-group label{font-size:11px;color:var(--t-999999,#999);letter-spacing:.05em;text-align:center;display:block}
+.input-group input{border:1px solid var(--l-dddddd,#ddd);border-radius:6px;padding:10px 4px;font-size:16px;font-family:'MPLUS1Code',monospace;color:var(--t-1a1a1a,#1a1a1a);outline:none;background:var(--b-ffffff,#fff);width:100%;text-align:center}
+.input-group input:focus{border-color:var(--l-666666,#666)}
+.input-group input.invalid{border-color:var(--l-e74c3c,#e74c3c);background:var(--b-fff5f5,#fff5f5)}
+.input-group input::placeholder{color:var(--t-cccccc,#ccc)}
 .input-group.date,.input-group.time{flex:1}
 /* 生日輸入框固定高 40px（只限主畫面輸入區，不影響自訂國家彈窗裡的輸入框） */
 .input-area .input-group input{height:40px}
-.tabs{display:flex;border-bottom:1px solid #e8e8e8}
-.tab{flex:1;padding:12px 4px;font-size:13px;letter-spacing:.05em;text-align:center;color:#999;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:pre-line;line-height:1.4}
+.tabs{display:flex;border-bottom:1px solid var(--l-e8e8e8,#e8e8e8)}
+.tab{flex:1;padding:12px 4px;font-size:13px;letter-spacing:.05em;text-align:center;color:var(--t-999999,#999);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:pre-line;line-height:1.4}
 .tab-l1{position:relative;display:inline-block}
 .tab-sup{position:absolute;left:100%;top:0;white-space:nowrap;margin-left:1px}
-.tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;font-weight:500}
+.tab.active{color:var(--t-1a1a1a,#1a1a1a);border-bottom-color:var(--l-1a1a1a,#1a1a1a);font-weight:500}
 .results{padding:0 20px}
 .cal-section{margin-top:24px;padding-top:8px}
 .cal-section+.cal-section{margin-top:16px}
-.cal-title{font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:12px;text-align:center}
+.cal-title{font-size:14px;font-weight:500;color:var(--t-1a1a1a,#1a1a1a);margin-bottom:12px;text-align:center}
 .cal-label{font-family:'MPLUS1Code',monospace;font-weight:500;font-size:13px}
 .cal-sign{font-family:'MPLUS1Code',monospace;letter-spacing:0}
-.num-header{display:grid;gap:0;border-bottom:2px solid #1a1a1a;padding-bottom:8px;margin-bottom:10px;justify-items:center}
+.num-header{display:grid;gap:0;border-bottom:2px solid var(--l-1a1a1a,#1a1a1a);padding-bottom:8px;margin-bottom:10px;justify-items:center}
 .num-row{display:grid;gap:0;align-items:center;justify-items:center}
 .num-cell{text-align:center;padding:4px 2px}
-.num-cell.label{font-size:15px;font-weight:500;color:#1a1a1a;font-family:'MPLUS1Code',monospace;letter-spacing:0}
+.num-cell.label{font-size:15px;font-weight:500;color:var(--t-1a1a1a,#1a1a1a);font-family:'MPLUS1Code',monospace;letter-spacing:0}
 .stage-val{display:flex;align-items:baseline;justify-content:center;gap:2px}
-.stage-num{font-size:14px;color:#1a1a1a;font-family:'MPLUS1Code',monospace;letter-spacing:0}
+.stage-num{font-size:14px;color:var(--t-1a1a1a,#1a1a1a);font-family:'MPLUS1Code',monospace;letter-spacing:0}
 .stage-num.destiny{font-size:15px;font-weight:700;font-family:'MPLUS1Code',monospace}
-.stage-num.destiny .stage-dest{color:#000;font-weight:700}
-.stage-num.destiny .stage-path{color:#555;font-weight:700}
-.stage-path{color:#888}
-.stage-dest{color:#1a1a1a}
-.stage-lv{font-size:11px;color:#4a90d9;font-family:'MPLUS1Code',monospace}
-.innate-section{margin-top:24px;border-top:1px solid #e8e8e8;padding-top:20px;text-align:center}
-.section-title{font-size:14px;font-weight:500;letter-spacing:.1em;color:#1a1a1a;margin-bottom:12px}
+.stage-num.destiny .stage-dest{color:var(--t-000000,#000);font-weight:700}
+.stage-num.destiny .stage-path{color:var(--t-555555,#555);font-weight:700}
+.stage-path{color:var(--t-888888,#888)}
+.stage-dest{color:var(--t-1a1a1a,#1a1a1a)}
+.stage-lv{font-size:11px;color:var(--t-4a90d9,#4a90d9);font-family:'MPLUS1Code',monospace}
+.innate-section{margin-top:24px;border-top:1px solid var(--l-e8e8e8,#e8e8e8);padding-top:20px;text-align:center}
+.section-title{font-size:14px;font-weight:500;letter-spacing:.1em;color:var(--t-1a1a1a,#1a1a1a);margin-bottom:12px}
 /* 以下為精簡重複 inline style 抽出的共用 class（2026/08新增，純視覺，不影響邏輯）*/
-.rec-divider{margin-top:12px;padding-top:12px;border-top:1px dashed #ddd}
-.ref-desc-title{font-size:13px;font-weight:700;color:#444;text-align:center;margin-bottom:8px}
-.leap-badge{font-size:11px;color:#e06c75;margin-right:1px;vertical-align:middle}
+.rec-divider{margin-top:12px;padding-top:12px;border-top:1px dashed var(--l-dddddd,#ddd)}
+.ref-desc-title{font-size:13px;font-weight:700;color:var(--t-444444,#444);text-align:center;margin-bottom:8px}
+.leap-badge{font-size:11px;color:var(--t-e06c75,#e06c75);margin-right:1px;vertical-align:middle}
 .flow-title-row{display:grid;grid-template-columns:28px 78px 1fr 78px 28px;align-items:center}
 .flow-title-top,.flow-value-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;position:relative}
 .flow-title-top .flow-arrow-hidden,.flow-value-row .flow-arrow-hidden{display:none}
@@ -101,50 +117,50 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .flow-range-row.flow-en .flow-range-side{line-height:28px}
 .flow-range-row.flow-en .flow-range-side{font-size:min(10px,calc(((100vw - 40px) / 4 - 24px) / 7.2))}
 .flow-title-top .flow-toggle-btn{padding:0 0 0 4px}
-.flow-range-side{font-size:10px;line-height:1.35;color:#999;font-family:'MPLUS1Code',monospace;white-space:nowrap;font-weight:400;letter-spacing:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.flow-range-side{font-size:10px;line-height:1.35;color:var(--t-999999,#999);font-family:'MPLUS1Code',monospace;white-space:nowrap;font-weight:400;letter-spacing:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 .flow-range-side .r-a{text-align:right}
 .flow-range-side .r-b{text-align:left}
 .flow-arrow-hidden{background:none;border:none;font-size:10px;padding:0 4px 0 8px;visibility:hidden;justify-self:end}
-.flow-toggle-btn{-webkit-appearance:none;appearance:none;background:none;border:none;cursor:pointer;color:#aaa;font-size:10px;font-family:inherit;font-weight:inherit;line-height:inherit;margin:0;padding:0 4px 0 8px;justify-self:end}
+.flow-toggle-btn{-webkit-appearance:none;appearance:none;background:none;border:none;cursor:pointer;color:var(--t-aaaaaa,#aaa);font-size:10px;font-family:inherit;font-weight:inherit;line-height:inherit;margin:0;padding:0 4px 0 8px;justify-self:end}
 .innate-nums{display:flex;gap:0px}
-.inn{font-size:14px;color:#bbb;width:18px;text-align:center;font-family:'MPLUS1Code',monospace}
-.inn.has{color:#555}
-.inn.obs{color:#c0392b;font-weight:500}
-.phase-section{margin-top:24px;border-top:1px solid #e8e8e8;padding-top:18px;text-align:center}
+.inn{font-size:14px;color:var(--t-bbbbbb,#bbb);width:18px;text-align:center;font-family:'MPLUS1Code',monospace}
+.inn.has{color:var(--t-555555,#555)}
+.inn.obs{color:var(--t-c0392b,#c0392b);font-weight:500}
+.phase-section{margin-top:24px;border-top:1px solid var(--l-e8e8e8,#e8e8e8);padding-top:18px;text-align:center}
 #phaseTitleText{margin-bottom:0}
 /* 位格兩側用跟九宮格相同的左右對半欄位（1fr 1fr、間距 12px），三角形頂點才會剛好對在九宮格 4／5／6／0 那條中線上 */
 .phase-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:0}
 .phase-side{width:100%;min-width:0;max-width:190px;justify-self:center}
 .phase-svg{width:100%;height:auto;display:block;overflow:visible}
-.phase-range{font-size:10px;color:#999;text-align:center;margin-bottom:4px;font-family:'MPLUS1Code',monospace;padding-right:1ch}/* padding-right:1ch 讓區間中間那一槓「-」正好落在中線上 */
+.phase-range{font-size:10px;color:var(--t-999999,#999);text-align:center;margin-bottom:4px;font-family:'MPLUS1Code',monospace;padding-right:1ch}/* padding-right:1ch 讓區間中間那一槓「-」正好落在中線上 */
 .phase-nav-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.phase-nav-row button{background:none;border:1px solid #ddd;border-radius:20px;padding:3px 10px;font-size:11px;color:#666;cursor:pointer;font-family:inherit}
-.phase-nav-row button:hover{border-color:#bbb;color:#333}
-.phase-pos{font-size:13px;font-weight:700;fill:#999;font-family:'MPLUS1Code',monospace}
-.phase-pos.current{fill:#b8860b}
+.phase-nav-row button{background:none;border:1px solid var(--l-dddddd,#ddd);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--t-666666,#666);cursor:pointer;font-family:inherit}
+.phase-nav-row button:hover{border-color:var(--l-bbbbbb,#bbb);color:var(--t-333333,#333)}
+.phase-pos{font-size:13px;font-weight:700;fill:var(--t-999999,#999);font-family:'MPLUS1Code',monospace}
+.phase-pos.current{fill:var(--t-b8860b,#b8860b)}
 .phase-flow{font-size:10px;font-weight:700;font-family:'MPLUS1Code',monospace}
-.phase-edge{stroke:#ddd;stroke-width:1.4;fill:none}
-.phase-dot{fill:#999}
-.phase-dot.current{fill:#b8860b}
-.flow-block{margin-top:16px;border-top:1px solid #e8e8e8;padding-top:21px;text-align:center}
-.soul-section{margin-top:16px;border-top:1px solid #e8e8e8;padding-top:20px;padding-bottom:20px;text-align:center}
+.phase-edge{stroke:var(--l-dddddd,#ddd);stroke-width:1.4;fill:none}
+.phase-dot{fill:var(--t-999999,#999)}
+.phase-dot.current{fill:var(--t-b8860b,#b8860b)}
+.flow-block{margin-top:16px;border-top:1px solid var(--l-e8e8e8,#e8e8e8);padding-top:21px;text-align:center}
+.soul-section{margin-top:16px;border-top:1px solid var(--l-e8e8e8,#e8e8e8);padding-top:20px;padding-bottom:20px;text-align:center}
 .soul-country-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:0}
-.soul-country-row select{font-size:13px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-family:inherit;background:#fff}
-.soul-country-row label{font-size:12px;color:#666}
+.soul-country-row select{font-size:13px;padding:5px 8px;border:1px solid var(--l-dddddd,#ddd);border-radius:6px;font-family:inherit;background:var(--b-ffffff,#fff)}
+.soul-country-row label{font-size:12px;color:var(--t-666666,#666)}
 #soulOutput:not(:empty){margin-top:8px}
 .soul-result{margin-top:12px}
 .soul-numline{font-size:13px;margin:2px 0}
-.soul-numline .lab{color:#888;margin-right:6px}
+.soul-numline .lab{color:var(--t-888888,#888);margin-right:6px}
 .soul-numline .num{letter-spacing:.05em;font-family:'MPLUS1Code',monospace}
-.soul-numline .title{color:#666;margin-left:8px}
-.soul-body-num{color:#1a1a1a}
-.soul-fu-num{color:#e06c75}
-.soul-yang-line{font-size:12px;color:#488850;margin-top:2px;letter-spacing:.03em}
+.soul-numline .title{color:var(--t-666666,#666);margin-left:8px}
+.soul-body-num{color:var(--t-1a1a1a,#1a1a1a)}
+.soul-fu-num{color:var(--t-e06c75,#e06c75)}
+.soul-yang-line{font-size:12px;color:var(--t-488850,#488850);margin-top:2px;letter-spacing:.03em}
 .soul-yang-num{font-family:'MPLUS1Code',monospace}
-.soul-yang-missing{color:#c0392b}
+.soul-yang-missing{color:var(--t-c0392b,#c0392b)}
 .soulChartWrap{overflow-x:auto;margin-top:10px}
 .soul-track{margin-top:4px}
-.soul-track+.soul-track{margin-top:20px;padding-top:16px;border-top:1px dashed #ddd}
+.soul-track+.soul-track{margin-top:20px;padding-top:16px;border-top:1px dashed var(--l-dddddd,#ddd)}
 /* 36 欄等寬、左右對稱：中間 32 欄給 9x8～0x8，兩側各留 2 欄（9x8 外側／0x8 外側，也是揚升計畫超出一格時畫的位置）。
    兩側用跟刻度格同寬的 1fr，超出的那格才會跟一般格一樣寬、箭頭從刻度線開始 */
 .soul-tl-grid{display:grid;grid-template-columns:repeat(36,1fr);font-family:"SF Mono",Menlo,Consolas,monospace}
@@ -156,52 +172,52 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
    iOS Safari 在欄寬是小數像素時，1px dashed 邊框會斷成點點或整條消失；SVG 的 stroke-dasharray 不受影響 */
 .soul-tl-ticks{position:relative;overflow:visible!important}
 .soul-tl-ticks svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.soul-tl-nowline{border-left:1px solid #1a1a1a;position:relative;z-index:3}
-.soul-tl-nowcell{color:#1a1a1a}
-.soul-tl-rowlabel{font-family:inherit;font-size:11px;font-weight:600;color:#888;text-align:center;display:flex;align-items:center;justify-content:center}
-.soul-tl-yang{color:#488850}
-.soul-tl-fu{color:#e06c75}
-.soul-tl-body{color:#1a1a1a}
-.soul-tl-stagelabel{color:#488850;font-weight:600;font-size:10px}
-.soul-tl-axis{color:#999;font-size:9px;display:flex;align-items:center;justify-content:center}
-.soul-tl-yangcell.soul-tl-stage-current{border:none;box-shadow:inset 0 0 0 2px #F0D080;border-radius:3px;background:#FFFDF5;position:relative;z-index:2}
+.soul-tl-nowline{border-left:1px solid var(--l-1a1a1a,#1a1a1a);position:relative;z-index:3}
+.soul-tl-nowcell{color:var(--t-1a1a1a,#1a1a1a)}
+.soul-tl-rowlabel{font-family:inherit;font-size:11px;font-weight:600;color:var(--t-888888,#888);text-align:center;display:flex;align-items:center;justify-content:center}
+.soul-tl-yang{color:var(--t-488850,#488850)}
+.soul-tl-fu{color:var(--t-e06c75,#e06c75)}
+.soul-tl-body{color:var(--t-1a1a1a,#1a1a1a)}
+.soul-tl-stagelabel{color:var(--t-488850,#488850);font-weight:600;font-size:10px}
+.soul-tl-axis{color:var(--t-999999,#999);font-size:9px;display:flex;align-items:center;justify-content:center}
+.soul-tl-yangcell.soul-tl-stage-current{border:none;box-shadow:inset 0 0 0 2px var(--l-f0d080,#F0D080);border-radius:3px;background:var(--b-fffdf5,#FFFDF5);position:relative;z-index:2}
 .soul-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:200}
-.soul-modal-card{background:#fff;border-radius:12px;padding:20px;width:260px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.soul-modal-card{background:var(--b-ffffff,#fff);border-radius:12px;padding:20px;width:260px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
 .soul-modal-card h3{font-size:14px;margin:0 0 12px;text-align:center;font-weight:500}
 .soul-modal-row{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:8px;font-size:12px}
-.soul-modal-row input{width:70px;font-size:13px;padding:5px;border:1px solid #ddd;border-radius:6px}
+.soul-modal-row input{width:70px;font-size:13px;padding:5px;border:1px solid var(--l-dddddd,#ddd);border-radius:6px}
 .soul-modal-btnrow{display:flex;justify-content:center;gap:8px;margin-top:14px}
 .soul-modal-card .input-group input{padding:5px 4px;font-size:13px}
-.soul-modal-btnrow button{font-size:13px;padding:7px 18px;border:none;border-radius:8px;background:#333;color:#fff;cursor:pointer}
-.soul-modal-btnrow button.secondary{background:#eee;color:#333}
+.soul-modal-btnrow button{font-size:13px;padding:7px 18px;border:none;border-radius:8px;background:var(--b-333333,#333);color:var(--t-ffffff,#fff);cursor:pointer}
+.soul-modal-btnrow button.secondary{background:var(--b-eeeeee,#eee);color:var(--t-333333,#333)}
 .flow-path,.flow-dest{font-size:13px;font-family:'MPLUS1Code',monospace}
-.flow-path{color:#999}
-.flow-dest{color:#1a1a1a}
-.flow-lv{font-size:11px;color:#4a90d9;font-family:'MPLUS1Code',monospace}
-.sign{font-size:13px;color:#1a1a1a;margin-right:1px;font-family:'MPLUS1Code',monospace}
-.flow-sign{font-size:11px;color:#aaa;text-align:center;white-space:nowrap}
+.flow-path{color:var(--t-999999,#999)}
+.flow-dest{color:var(--t-1a1a1a,#1a1a1a)}
+.flow-lv{font-size:11px;color:var(--t-4a90d9,#4a90d9);font-family:'MPLUS1Code',monospace}
+.sign{font-size:13px;color:var(--t-1a1a1a,#1a1a1a);margin-right:1px;font-family:'MPLUS1Code',monospace}
+.flow-sign{font-size:11px;color:var(--t-aaaaaa,#aaa);text-align:center;white-space:nowrap}
 /* 新版流年流月流日 */
 .flow-new-section{margin:0 0 20px}
 .flow-new-grid{display:grid;gap:6px}
 .flow-year-grid{grid-template-columns:repeat(3,1fr)}
 .flow-month-grid{grid-template-columns:repeat(4,1fr)}
-.flow-new-cell{border:1px solid #e8e8e8;border-radius:6px;padding:6px 4px;text-align:center}
-.flow-new-label{font-size:11px;color:#999;margin-bottom:4px;font-family:'MPLUS1Code',monospace}
+.flow-new-cell{border:1px solid var(--l-e8e8e8,#e8e8e8);border-radius:6px;padding:6px 4px;text-align:center}
+.flow-new-label{font-size:11px;color:var(--t-999999,#999);margin-bottom:4px;font-family:'MPLUS1Code',monospace}
 .flow-new-val{display:flex;align-items:baseline;justify-content:center;gap:1px;line-height:1.4}
 .screenshot-btn{display:none}
 .screenshot-btn-wrap{display:none}
 @media(min-width:768px){.screenshot-btn{display:inline-block}.screenshot-btn-wrap{display:block}}
-.flow-hl-label{font-weight:700;color:#b8860b}
-.flow-hl-box,.flow-hl-single{background:#FFFDF5;box-shadow:0 0 0 2px #F0D080;border-radius:4px}.flow-hl-box .flow-hl-single{box-shadow:none;border-radius:0;background:transparent}
+.flow-hl-label{font-weight:700;color:var(--t-b8860b,#b8860b)}
+.flow-hl-box,.flow-hl-single{background:var(--b-fffdf5,#FFFDF5);box-shadow:0 0 0 2px var(--l-f0d080,#F0D080);border-radius:4px}.flow-hl-box .flow-hl-single{box-shadow:none;border-radius:0;background:transparent}
 /* 流日月曆 */
-.flow-cal-grid{border:1px solid #e8e8e8;border-radius:8px;overflow:hidden;background:#e8e8e8}
-.flow-cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#e8e8e8}
-.flow-cal-head{font-size:11px;color:#999;text-align:center;padding:3px 0;font-family:'MPLUS1Code',monospace;background:#fff;border-bottom:1px solid #e8e8e8}
-.flow-cal-body{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#e8e8e8}
-.flow-cal-cell{padding:4px 2px;text-align:center;min-height:48px;background:#fff}
-.flow-cal-cell.flow-cal-empty{background:#f9f9f9}
-.flow-cal-day{font-size:10px;color:#999;margin-bottom:3px;font-family:'MPLUS1Code',monospace}
-.flow-cal-today{color:#b8860b;font-weight:700}
+.flow-cal-grid{border:1px solid var(--l-e8e8e8,#e8e8e8);border-radius:8px;overflow:hidden;background:var(--b-e8e8e8,#e8e8e8)}
+.flow-cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--b-e8e8e8,#e8e8e8)}
+.flow-cal-head{font-size:11px;color:var(--t-999999,#999);text-align:center;padding:3px 0;font-family:'MPLUS1Code',monospace;background:var(--b-ffffff,#fff);border-bottom:1px solid var(--l-e8e8e8,#e8e8e8)}
+.flow-cal-body{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--b-e8e8e8,#e8e8e8)}
+.flow-cal-cell{padding:4px 2px;text-align:center;min-height:48px;background:var(--b-ffffff,#fff)}
+.flow-cal-cell.flow-cal-empty{background:var(--b-f9f9f9,#f9f9f9)}
+.flow-cal-day{font-size:10px;color:var(--t-999999,#999);margin-bottom:3px;font-family:'MPLUS1Code',monospace}
+.flow-cal-today{color:var(--t-b8860b,#b8860b);font-weight:700}
 .flow-cal-body .flow-new-val{font-size:8px;line-height:1.2}
 .flow-cal-body .flow-path{font-size:8px}
 .flow-cal-body .flow-dest{font-size:9px}
@@ -209,50 +225,50 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .flow-cal-body .sign{font-size:9px}
 .flow-cal-body .flow-hl-box{border-radius:3px}
 .flow-year-table{padding:32px 0 8px}
-.flow-year-title{font-size:14px;font-weight:500;color:#1a1a1a;margin:0 12px 12px;font-family:'M PLUS Rounded 1c',sans-serif;text-align:center}
+.flow-year-title{font-size:14px;font-weight:500;color:var(--t-1a1a1a,#1a1a1a);margin:0 12px 12px;font-family:'M PLUS Rounded 1c',sans-serif;text-align:center}
 .fyt-group{margin-bottom:8px;padding:0;overflow-x:auto}
-.fyt-grid{display:grid;grid-template-columns:repeat(9,1fr);border:1px solid #e0e0e0;border-radius:4px;overflow:hidden;width:100%;position:relative}
-.fyt-grid::before,.fyt-grid::after{content:'';position:absolute;top:0;bottom:0;width:1px;background:#e0e0e0;z-index:5;pointer-events:none}
+.fyt-grid{display:grid;grid-template-columns:repeat(9,1fr);border:1px solid var(--l-e0e0e0,#e0e0e0);border-radius:4px;overflow:hidden;width:100%;position:relative}
+.fyt-grid::before,.fyt-grid::after{content:'';position:absolute;top:0;bottom:0;width:1px;background:var(--b-e0e0e0,#e0e0e0);z-index:5;pointer-events:none}
 .fyt-grid::before{left:calc(100%/9*3)}
 .fyt-grid::after{left:calc(100%/9*6)}
 .fyt-col{display:flex;flex-direction:column;position:relative}
-.fyt-col-current{outline:2px solid #F0D080;outline-offset:-2px;border-radius:3px;z-index:2;background:#FFFDF5}
-.fyt-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 0;border-right:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8;overflow:hidden;min-width:0}
+.fyt-col-current{outline:2px solid var(--l-f0d080,#F0D080);outline-offset:-2px;border-radius:3px;z-index:2;background:var(--b-fffdf5,#FFFDF5)}
+.fyt-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 0;border-right:1px solid var(--l-e8e8e8,#e8e8e8);border-bottom:1px solid var(--l-e8e8e8,#e8e8e8);overflow:hidden;min-width:0}
 .fyt-col:last-child .fyt-cell{border-right:none}
-.fyt-cell.age-row{background:#fff;border-bottom:1px solid #ddd}
-.fyt-cell.year-row{border-bottom:1px solid #e0e0e0}
+.fyt-cell.age-row{background:var(--b-ffffff,#fff);border-bottom:1px solid var(--l-dddddd,#ddd)}
+.fyt-cell.year-row{border-bottom:1px solid var(--l-e0e0e0,#e0e0e0)}
 .fyt-cell.num-row{border-bottom:none}
-.fyt-age{font-size:8px;color:#999;font-family:'MPLUS1Code',monospace;display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fyt-year{font-size:8px;color:#333;font-family:'MPLUS1Code',monospace;display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fyt-num{font-size:8px;color:#888;font-family:'MPLUS1Code',monospace;display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fyt-num .d{color:#1a1a1a;font-weight:400}
-.fyt-num .lv{font-size:6px;color:#4a90d9;vertical-align:super}
-.fyt-col-current .fyt-year{font-weight:700;color:#b8860b}
-.fyt-col-current .fyt-age{font-weight:700;color:#b8860b}
+.fyt-age{font-size:8px;color:var(--t-999999,#999);font-family:'MPLUS1Code',monospace;display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fyt-year{font-size:8px;color:var(--t-333333,#333);font-family:'MPLUS1Code',monospace;display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fyt-num{font-size:8px;color:var(--t-888888,#888);font-family:'MPLUS1Code',monospace;display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fyt-num .d{color:var(--t-1a1a1a,#1a1a1a);font-weight:400}
+.fyt-num .lv{font-size:6px;color:var(--t-4a90d9,#4a90d9);vertical-align:super}
+.fyt-col-current .fyt-year{font-weight:700;color:var(--t-b8860b,#b8860b)}
+.fyt-col-current .fyt-age{font-weight:700;color:var(--t-b8860b,#b8860b)}
 .fyt-col-current .fyt-num{font-weight:700}
-.fyt-col-current .fyt-num .d{font-weight:700;color:#b8860b}
+.fyt-col-current .fyt-num .d{font-weight:700;color:var(--t-b8860b,#b8860b)}
 /* 指導靈底色：歲次=六次元粉藍，西元=五次元粉黃，主秘數=四次元粉紅 */
-.fyt-cell.age-row.g6{background:#d6eaff}
-.fyt-cell.year-row.g5{background:#fff9d6}
-.fyt-cell.num-row.g4{background:#ffd6d6}
+.fyt-cell.age-row.g6{background:var(--b-d6eaff,#d6eaff)}
+.fyt-cell.year-row.g5{background:var(--b-fff9d6,#fff9d6)}
+.fyt-cell.num-row.g4{background:var(--b-ffd6d6,#ffd6d6)}
 /* ── 生命回顧表 ── */
 /* 產生生命回顧表按鈕：標題下方靠右；次元圖例移到整張表最下面置中 */
 .lr-open-row{text-align:right;margin:-4px 0 8px}
 .fyt-legend-bottom{margin-top:12px}
-.lr-open-btn{border:none;background:none;padding:4px 0;color:#999;font-size:10px;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#ccc;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;white-space:nowrap}
+.lr-open-btn{border:none;background:none;padding:4px 0;color:var(--t-999999,#999);font-size:10px;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--l-cccccc,#ccc);cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;white-space:nowrap}
 /* 開啟生命回顧表時：保留計算器頁首（EN、logo、紀錄、今天）與生日輸入區，隱藏其餘計算器內容；紀錄面板等浮層照常可開 */
 body.lr-open .page{min-height:0}
 body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none!important}
-.lr-empty{font-size:13px;color:#999;text-align:center;padding:40px 20px}
-.lr-view{background:#f5f5f5;padding-bottom:40px}
-.lr-controls{max-width:480px;margin:0 auto;padding:4px 20px 12px;background:#fff;border-top:1px solid #eee}
+.lr-empty{font-size:13px;color:var(--t-999999,#999);text-align:center;padding:40px 20px}
+.lr-view{background:var(--b-f5f5f5,#f5f5f5);padding-bottom:40px}
+.lr-controls{max-width:480px;margin:0 auto;padding:4px 20px 12px;background:var(--b-ffffff,#fff);border-top:1px solid var(--l-eeeeee,#eee)}
 .lr-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:14px}
 /* 右上角關閉（×），樣式同紀錄面板 */
-.lr-back{justify-self:end;border:none;background:none;color:#999;font-size:20px;line-height:1;padding:6px 4px;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif}
+.lr-back{justify-self:end;border:none;background:none;color:var(--t-999999,#999);font-size:20px;line-height:1;padding:6px 4px;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif}
 .lr-head-title{font-size:16px;font-weight:500;letter-spacing:.1em}
 .lr-row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
-.lr-row label{font-size:12px;color:#999;width:72px;flex:none}
-.lr-row input{flex:1;min-width:0;height:36px;border:1px solid #ddd;border-radius:6px;padding:0 8px;font-size:16px;background:#fff;color:#1a1a1a;font-family:'M PLUS Rounded 1c',sans-serif;outline:none}
+.lr-row label{font-size:12px;color:var(--t-999999,#999);width:72px;flex:none}
+.lr-row input{flex:1;min-width:0;height:36px;border:1px solid var(--l-dddddd,#ddd);border-radius:6px;padding:0 8px;font-size:16px;background:var(--b-ffffff,#fff);color:var(--t-1a1a1a,#1a1a1a);font-family:'M PLUS Rounded 1c',sans-serif;outline:none}
 .lr-row input.lr-num{text-align:center}
 /* 名字與回顧年度並列，寬度 3:2；標籤放在輸入框上方 */
 .lr-row2{gap:12px}
@@ -265,52 +281,52 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .lr-row2{align-items:flex-end}
 /* 直式／橫式切換與列印按鈕並列 */
 .lr-actions{display:flex;gap:8px;margin:4px 0 0;align-items:stretch}
-.lr-seg{display:flex;flex:1;min-width:0;border:1px solid #ddd;border-radius:8px;overflow:hidden}
-.lr-seg button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:36px;border:none;background:#fff;padding:0 4px;font-size:13px;line-height:1.15;color:#999;font-family:'M PLUS Rounded 1c',sans-serif;cursor:pointer}
+.lr-seg{display:flex;flex:1;min-width:0;border:1px solid var(--l-dddddd,#ddd);border-radius:8px;overflow:hidden}
+.lr-seg button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:36px;border:none;background:var(--b-ffffff,#fff);padding:0 4px;font-size:13px;line-height:1.15;color:var(--t-999999,#999);font-family:'M PLUS Rounded 1c',sans-serif;cursor:pointer}
 .lr-seg-s{font-size:9px;line-height:1.2;font-weight:400;white-space:nowrap}
-.lr-seg button+button{border-left:1px solid #ddd}
-.lr-seg button.on{background:#fdf0c8;color:#b8860b;font-weight:500}
-.lr-print{flex:1.3;min-width:0;height:38px;white-space:nowrap;border:1px solid #1a1a1a;border-radius:8px;background:#1a1a1a;color:#fff;font-size:13px;letter-spacing:.05em;padding:0 8px;font-family:'M PLUS Rounded 1c',sans-serif;cursor:pointer}
-.lr-hint{font-size:11px;color:#aaa;text-align:center;margin-top:8px}
+.lr-seg button+button{border-left:1px solid var(--l-dddddd,#ddd)}
+.lr-seg button.on{background:var(--b-fdf0c8,#fdf0c8);color:var(--t-b8860b,#b8860b);font-weight:500}
+.lr-print{flex:1.3;min-width:0;height:38px;white-space:nowrap;border:1px solid var(--l-1a1a1a,#1a1a1a);border-radius:8px;background:var(--b-1a1a1a,#1a1a1a);color:var(--t-ffffff,#fff);font-size:13px;letter-spacing:.05em;padding:0 8px;font-family:'M PLUS Rounded 1c',sans-serif;cursor:pointer}
+.lr-hint{font-size:11px;color:var(--t-aaaaaa,#aaa);text-align:center;margin-top:8px}
 .lr-hint[hidden]{display:none}
 /* 生命回顧表：填寫內容 */
 .lr-clear[hidden],.lr-ed-once[hidden],.lr-draft[hidden],.lr-tap[hidden],.lr-clear-cf[hidden]{display:none}
-.lr-draft{font-size:11px;color:#b8860b;text-align:center;margin-top:6px}
-.lr-draft a{color:#b8860b;font-weight:500;text-decoration:underline;cursor:pointer}
-.lr-clear{display:block;margin:6px auto 0;font:inherit;font-size:11px;color:#c0392b;background:none;border:none;text-decoration:underline;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif}
-.lr-tap{font-size:11px;color:#999;text-align:center;margin-top:6px}
+.lr-draft{font-size:11px;color:var(--t-b8860b,#b8860b);text-align:center;margin-top:6px}
+.lr-draft a{color:var(--t-b8860b,#b8860b);font-weight:500;text-decoration:underline;cursor:pointer}
+.lr-clear{display:block;margin:6px auto 0;font:inherit;font-size:11px;color:var(--t-c0392b,#c0392b);background:none;border:none;text-decoration:underline;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif}
+.lr-tap{font-size:11px;color:var(--t-999999,#999);text-align:center;margin-top:6px}
 /* 清除確認：在原本按鈕位置變成一行文字確認（不用 confirm()，嵌入式預覽會擋掉） */
-.lr-clear-cf{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:6px;font-size:11px;line-height:inherit;color:#c0392b;font-family:'M PLUS Rounded 1c',sans-serif}
+.lr-clear-cf{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:6px;font-size:11px;line-height:inherit;color:var(--t-c0392b,#c0392b);font-family:'M PLUS Rounded 1c',sans-serif}
 .lr-clear-cf-btns{display:flex;gap:10px}
-.lr-clear-cf-btns button{background:none;border:none;padding:0;font:inherit;font-size:11px;color:#888;text-decoration:underline;cursor:pointer}
-.lr-clear-cf-btns button.yes{color:#c0392b;font-weight:500}
+.lr-clear-cf-btns button{background:none;border:none;padding:0;font:inherit;font-size:11px;color:var(--t-888888,#888);text-decoration:underline;cursor:pointer}
+.lr-clear-cf-btns button.yes{color:var(--t-c0392b,#c0392b);font-weight:500}
 #lrPreview canvas{cursor:pointer}
 .lr-ed-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:900}
 .lr-ed-mask.on{opacity:1;pointer-events:auto}
-.lr-ed{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#fff;border-radius:16px 16px 0 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .25s ease;max-height:92vh;overflow:auto;z-index:901;font-family:'M PLUS Rounded 1c',sans-serif;visibility:hidden}
+.lr-ed{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--b-ffffff,#fff);border-radius:16px 16px 0 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .25s ease;max-height:92vh;overflow:auto;z-index:901;font-family:'M PLUS Rounded 1c',sans-serif;visibility:hidden}
 .lr-ed.on{transform:none;visibility:visible}
 .lr-ed-top{display:flex;align-items:center;justify-content:space-between}
 .lr-ed-yr{font-size:20px;font-weight:500;font-family:'M PLUS 1 Code',monospace}
-.lr-ed-yr small{font-size:13px;color:#999;font-weight:400;margin-left:6px;font-family:'M PLUS Rounded 1c',sans-serif}
-.lr-ed-x{border:none;background:none;font-size:26px;color:#999;line-height:1;cursor:pointer;padding:0 4px}
-.lr-ed-ref{display:flex;gap:4px 14px;margin:6px 0 4px;font-size:12px;color:#999;flex-wrap:wrap;font-family:'M PLUS 1 Code',monospace}
-.lr-ed-ref b{color:#1a1a1a;font-weight:500}
+.lr-ed-yr small{font-size:13px;color:var(--t-999999,#999);font-weight:400;margin-left:6px;font-family:'M PLUS Rounded 1c',sans-serif}
+.lr-ed-x{border:none;background:none;font-size:26px;color:var(--t-999999,#999);line-height:1;cursor:pointer;padding:0 4px}
+.lr-ed-ref{display:flex;gap:4px 14px;margin:6px 0 4px;font-size:12px;color:var(--t-999999,#999);flex-wrap:wrap;font-family:'M PLUS 1 Code',monospace}
+.lr-ed-ref b{color:var(--t-1a1a1a,#1a1a1a);font-weight:500}
 .lr-ed-ref .lr-tag{font-size:8px}
 .lr-ed-ref em{font-style:normal;font-family:'M PLUS Rounded 1c',sans-serif}
-.lr-ed-once{font-size:11px;color:#8a6d1a;background:#fdf6e0;border-radius:8px;padding:7px 8px 7px 10px;margin-top:8px;display:flex;gap:6px;align-items:center;justify-content:space-between}
-.lr-ed-once button{border:none;background:none;color:#b8860b;font:inherit;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer}
+.lr-ed-once{font-size:11px;color:var(--t-8a6d1a,#8a6d1a);background:var(--b-fdf6e0,#fdf6e0);border-radius:8px;padding:7px 8px 7px 10px;margin-top:8px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.lr-ed-once button{border:none;background:none;color:var(--t-b8860b,#b8860b);font:inherit;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer}
 .lr-ed-f{margin-top:10px}
-.lr-ed-f label{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-bottom:4px}
-.lr-ed-f label i{font-style:normal;color:#bbb}
-.lr-ed-f textarea{width:100%;font:inherit;font-size:16px;line-height:1.45;border:1px solid #ddd;border-radius:8px;padding:8px 10px;resize:none;height:66px;color:#1a1a1a;outline:none;-webkit-appearance:none}
-.lr-ed-f textarea:focus{border-color:#b8860b}
+.lr-ed-f label{display:flex;justify-content:space-between;font-size:12px;color:var(--t-888888,#888);margin-bottom:4px}
+.lr-ed-f label i{font-style:normal;color:var(--t-bbbbbb,#bbb)}
+.lr-ed-f textarea{width:100%;font:inherit;font-size:16px;line-height:1.45;border:1px solid var(--l-dddddd,#ddd);border-radius:8px;padding:8px 10px;resize:none;height:66px;color:var(--t-1a1a1a,#1a1a1a);outline:none;-webkit-appearance:none}
+.lr-ed-f textarea:focus{border-color:var(--l-b8860b,#b8860b)}
 .lr-ed-nav{display:flex;gap:8px;margin-top:14px}
-.lr-ed-nav button{flex:1;font:inherit;font-size:14px;padding:10px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#666;cursor:pointer}
-.lr-ed-nav button.done{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.lr-ed-nav button{flex:1;font:inherit;font-size:14px;padding:10px;border-radius:8px;border:1px solid var(--l-dddddd,#ddd);background:var(--b-ffffff,#fff);color:var(--t-666666,#666);cursor:pointer}
+.lr-ed-nav button.done{background:var(--b-1a1a1a,#1a1a1a);color:var(--t-ffffff,#fff);border-color:var(--l-1a1a1a,#1a1a1a)}
 .lr-ed-nav button:disabled{opacity:.35}
-.lr-ed-st{font-size:11px;color:#aaa;text-align:center;margin-top:10px}
+.lr-ed-st{font-size:11px;color:var(--t-aaaaaa,#aaa);text-align:center;margin-top:10px}
 /* 「✓ 已暫存」放第二排置中；用 opacity 切換，高度固定不跳動 */
-.lr-ed-st .ok{display:block;color:#4a9a4a;margin-top:2px;opacity:0;transition:opacity .2s}
+.lr-ed-st .ok{display:block;color:var(--t-4a9a4a,#4a9a4a);margin-top:2px;opacity:0;transition:opacity .2s}
 .lr-ed-st .ok.on{opacity:1}
 .lr-note{font-size:7pt;line-height:1.3;text-align:left;padding:.8mm 1mm;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;line-break:strict;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#333;font-family:'M PLUS Rounded 1c',sans-serif}
 .lr-page.landscape .lr-note{-webkit-line-clamp:5}
@@ -386,83 +402,83 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .hidden{display:none}
 .panel{display:none}.panel.active{display:block}
 /* 圖例 */
-.guardian-legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 12px 4px;font-size:10px;color:#888;font-family:'M PLUS Rounded 1c',sans-serif}
+.guardian-legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 12px 4px;font-size:10px;color:var(--t-888888,#888);font-family:'M PLUS Rounded 1c',sans-serif}
 .legend-item{display:flex;align-items:center;gap:4px}
 .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
 /* 隱藏生日按鈕 */
-.bd-toggle-btn{padding:4px 14px;border-radius:14px;border:1px solid #bbb;background:#fff;font-size:12px;color:#888;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;line-height:1.6}
+.bd-toggle-btn{padding:4px 14px;border-radius:14px;border:1px solid var(--l-bbbbbb,#bbb);background:var(--b-ffffff,#fff);font-size:12px;color:var(--t-888888,#888);cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;line-height:1.6}
 .bd2-hint-row{text-align:right;margin:-2px 0 12px;padding:0 2px}
-.bd2-hint-btn{border:none;background:none;color:#bbb;font-size:11px;letter-spacing:.02em;cursor:pointer;padding:2px;font-family:'M PLUS Rounded 1c',sans-serif}
+.bd2-hint-btn{border:none;background:none;color:var(--t-bbbbbb,#bbb);font-size:11px;letter-spacing:.02em;cursor:pointer;padding:2px;font-family:'M PLUS Rounded 1c',sans-serif}
 .bd2-row{margin-bottom:0}
 /* 九宮格 */
 .nine-grid-wrap{display:flex;gap:12px;justify-content:center;margin-top:16px}
 .nine-grid-collapsible{overflow:hidden;transition:max-height 0.3s ease;max-height:300px}
 .nine-grid-collapsible.collapsed{max-height:0}
 .nine-grid-side{flex:1;min-width:0}
-.nine-grid-label{font-size:11px;color:#999;text-align:center;margin-bottom:6px;font-family:'MPLUS1Code',monospace;letter-spacing:.05em}
+.nine-grid-label{font-size:11px;color:var(--t-999999,#999);text-align:center;margin-bottom:6px;font-family:'MPLUS1Code',monospace;letter-spacing:.05em}
 .nine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
 .nine-grid-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:3px}
-.nine-cell{border:1px solid #ccc;border-radius:3px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:32px;background:#fff}
+.nine-cell{border:1px solid var(--l-cccccc,#ccc);border-radius:3px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:32px;background:var(--b-ffffff,#fff)}
 .nine-cell-spacer{height:8px;flex-shrink:0}
-.nine-cell-num{font-size:12px;font-family:'MPLUS1Code',monospace;color:#1a1a1a;font-weight:500;line-height:1;text-align:center}
+.nine-cell-num{font-size:12px;font-family:'MPLUS1Code',monospace;color:var(--t-1a1a1a,#1a1a1a);font-weight:500;line-height:1;text-align:center}
 .nine-cell-empty{min-height:24px}
 /* 九宮格來源標記：紅圓＝先天數、藍三角＝後天數、綠方＝主命數；出現一次畫一個，左上角由上而下、滿三個換行 */
 .nine-cell-shapes{position:absolute;left:4px;top:3px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,7px);gap:2px;pointer-events:none}
 .nine-cell-shapes svg{width:7px;height:7px;display:block;flex:none}
 /* 九宮格圖例：放在九宮格下方，跟著九宮格一起收合 */
-.nine-legend-inner{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;margin-bottom:8px;font-size:11px;color:#1a1a1a;letter-spacing:.05em;font-family:'M PLUS Rounded 1c',sans-serif}
+.nine-legend-inner{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;margin-bottom:8px;font-size:11px;color:var(--t-1a1a1a,#1a1a1a);letter-spacing:.05em;font-family:'M PLUS Rounded 1c',sans-serif}
 .nine-legend-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .nine-legend-item svg{width:9px;height:9px;display:block;flex:none}
 /* 紀錄面板 */
 #langBtn{position:absolute;top:32px;left:20px;right:auto}
 .records-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100}
 .records-overlay.open{display:block}
-.records-panel{position:absolute;top:0;right:0;width:min(300px,85vw);height:100%;background:#fff;box-shadow:-2px 0 10px rgba(0,0,0,.15);display:flex;flex-direction:column;font-family:'M PLUS Rounded 1c',sans-serif}
-.records-panel-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid #eee}
+.records-panel{position:absolute;top:0;right:0;width:min(300px,85vw);height:100%;background:var(--b-ffffff,#fff);box-shadow:-2px 0 10px rgba(0,0,0,.15);display:flex;flex-direction:column;font-family:'M PLUS Rounded 1c',sans-serif}
+.records-panel-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid var(--l-eeeeee,#eee)}
 #pairOverlay .records-panel-head{border-bottom:none}
-.records-panel-head span{grid-column:2;text-align:center;font-size:15px;letter-spacing:.1em;color:#1a1a1a}
+.records-panel-head span{grid-column:2;text-align:center;font-size:15px;letter-spacing:.1em;color:var(--t-1a1a1a,#1a1a1a)}
 .pair-panel-titleblock{grid-column:2;display:flex;flex-direction:column;align-items:center}
-.pair-panel-titleblock #pairPanelTitle{font-size:11px;font-weight:400;letter-spacing:.1em;color:#1a1a1a;margin-top:3px}
-.records-panel-close{grid-column:3;justify-self:end;border:none;background:none;font-size:20px;color:#999;cursor:pointer;padding:0 4px}
-.records-panel-lang{grid-column:1;justify-self:start;font-size:12px;color:#999;border:1px solid #ddd;border-radius:14px;padding:4px 14px;text-align:center;cursor:pointer;background:#fff;font-family:'M PLUS Rounded 1c',sans-serif;letter-spacing:.05em;transition:all .15s}
-.records-panel-lang:hover{color:#555;border-color:#bbb}
+.pair-panel-titleblock #pairPanelTitle{font-size:11px;font-weight:400;letter-spacing:.1em;color:var(--t-1a1a1a,#1a1a1a);margin-top:3px}
+.records-panel-close{grid-column:3;justify-self:end;border:none;background:none;font-size:20px;color:var(--t-999999,#999);cursor:pointer;padding:0 4px}
+.records-panel-lang{grid-column:1;justify-self:start;font-size:12px;color:var(--t-999999,#999);border:1px solid var(--l-dddddd,#ddd);border-radius:14px;padding:4px 14px;text-align:center;cursor:pointer;background:var(--b-ffffff,#fff);font-family:'M PLUS Rounded 1c',sans-serif;letter-spacing:.05em;transition:all .15s}
+.records-panel-lang:hover{color:var(--t-555555,#555);border-color:var(--l-bbbbbb,#bbb)}
 .records-panel-body{flex:1;overflow-y:auto;padding:14px 16px 24px}
-.rec-section-title{font-size:11px;color:#999;letter-spacing:.1em;margin:14px 0 6px;text-align:center}
-.rec-current-date{font-size:13px;color:#555;text-align:center;font-family:'MPLUS1Code',monospace;padding:6px 0}
+.rec-section-title{font-size:11px;color:var(--t-999999,#999);letter-spacing:.1em;margin:14px 0 6px;text-align:center}
+.rec-current-date{font-size:13px;color:var(--t-555555,#555);text-align:center;font-family:'MPLUS1Code',monospace;padding:6px 0}
 .rec-field{margin-bottom:10px}
-.rec-field input[type=text]{width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:6px;padding:8px 10px;font-size:16px;font-family:inherit;text-align:center}
+.rec-field input[type=text]{width:100%;box-sizing:border-box;border:1px solid var(--l-dddddd,#ddd);border-radius:6px;padding:8px 10px;font-size:16px;font-family:inherit;text-align:center}
 .rec-search-wrap{position:relative}
-.rec-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#bbb;pointer-events:none}
+.rec-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--t-bbbbbb,#bbb);pointer-events:none}
 #recSearchInput{padding-left:32px;padding-right:32px}
-.rec-save-btn{width:100%;margin-top:6px;padding:9px;border:1px solid #ddd;border-radius:20px;background:#fff;color:#555;font-size:13px;font-family:inherit;letter-spacing:.1em;cursor:pointer;transition:all .15s}
-.rec-save-btn:hover{border-color:#bbb;color:#333}
+.rec-save-btn{width:100%;margin-top:6px;padding:9px;border:1px solid var(--l-dddddd,#ddd);border-radius:20px;background:var(--b-ffffff,#fff);color:var(--t-555555,#555);font-size:13px;font-family:inherit;letter-spacing:.1em;cursor:pointer;transition:all .15s}
+.rec-save-btn:hover{border-color:var(--l-bbbbbb,#bbb);color:var(--t-333333,#333)}
 .rec-msg{font-size:12px;margin-top:2px;min-height:10px;text-align:center}
-.rec-msg.ok{color:#2e9e5b}
-.rec-msg.err{color:#c0392b}
-.rec-item{border:1px solid #eee;border-radius:8px;padding:10px 12px;margin-bottom:8px;position:relative}
-.rec-item.rec-pinned{border-color:#e8c97a;background:#fffdf6}
-.rec-pin-badge{position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;background:#e8e8e8;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);z-index:1;cursor:pointer;transition:background .15s,border-color .15s}
-.rec-pin-badge svg{width:10px;height:10px;fill:#aaa;transition:fill .15s}
-.rec-pin-badge.active{background:#d4a017;border-color:#d4a017;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.rec-pin-badge.active svg{fill:#fff}
+.rec-msg.ok{color:var(--t-2e9e5b,#2e9e5b)}
+.rec-msg.err{color:var(--t-c0392b,#c0392b)}
+.rec-item{border:1px solid var(--l-eeeeee,#eee);border-radius:8px;padding:10px 12px;margin-bottom:8px;position:relative}
+.rec-item.rec-pinned{border-color:var(--l-e8c97a,#e8c97a);background:var(--b-fffdf6,#fffdf6)}
+.rec-pin-badge{position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;background:var(--b-e8e8e8,#e8e8e8);border:1px solid var(--l-dddddd,#ddd);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);z-index:1;cursor:pointer;transition:background .15s,border-color .15s}
+.rec-pin-badge svg{width:10px;height:10px;fill:var(--t-aaaaaa,#aaa);transition:fill .15s}
+.rec-pin-badge.active{background:var(--b-d4a017,#d4a017);border-color:var(--l-d4a017,#d4a017);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.rec-pin-badge.active svg{fill:var(--t-ffffff,#fff)}
 .rec-item-head{display:grid;grid-template-columns:auto auto 1fr auto auto;align-items:center}
-.rec-item-name{font-size:14px;color:#1a1a1a;font-weight:500;text-align:center}
+.rec-item-name{font-size:14px;color:var(--t-1a1a1a,#1a1a1a);font-weight:500;text-align:center}
 .rec-toggle-btn{-webkit-appearance:none;appearance:none;background:none;border:none;font-family:inherit;font-size:11px;line-height:inherit;margin:0;padding:0 4px;white-space:nowrap}
-.rec-detail-toggle{color:#aaa;cursor:pointer}
-.rec-detail-toggle:hover{color:#888}
+.rec-detail-toggle{color:var(--t-aaaaaa,#aaa);cursor:pointer}
+.rec-detail-toggle:hover{color:var(--t-888888,#888)}
 .rec-detail-toggle-dummy{visibility:hidden}
 .rec-detail-wrap{overflow:hidden;transition:max-height .25s ease;max-height:260px}
 .rec-detail-wrap.collapsed{max-height:0}
 .rec-cal-block{margin-top:6px}
 .rec-cal-block+.rec-cal-block{margin-top:10px}
-.rec-bd2-divider{text-align:center;font-size:10px;color:#bbb;letter-spacing:.08em;margin:10px 0 4px;border-top:1px dashed #e5e5e5;padding-top:6px}
-.rec-item-date{font-size:12px;color:#999;text-align:center;font-family:'MPLUS1Code',monospace}
-.rec-stage-row{display:flex;align-items:center;justify-content:center;gap:5px;font-family:'MPLUS1Code',monospace;font-size:11px;color:#999;margin-top:2px}
+.rec-bd2-divider{text-align:center;font-size:10px;color:var(--t-bbbbbb,#bbb);letter-spacing:.08em;margin:10px 0 4px;border-top:1px dashed var(--l-e5e5e5,#e5e5e5);padding-top:6px}
+.rec-item-date{font-size:12px;color:var(--t-999999,#999);text-align:center;font-family:'MPLUS1Code',monospace}
+.rec-stage-row{display:flex;align-items:center;justify-content:center;gap:5px;font-family:'MPLUS1Code',monospace;font-size:11px;color:var(--t-999999,#999);margin-top:2px}
 .rec-stage-cell{min-width:30px;text-align:center}
-.rec-stage-cell.dest{font-weight:700;color:#333}
+.rec-stage-cell.dest{font-weight:700;color:var(--t-333333,#333)}
 .rec-item-actions{display:flex;gap:8px;margin-top:8px;justify-content:center}
-.rec-item-actions button{padding:4px 14px;border:1px solid #ddd;border-radius:14px;background:#fff;font-size:12px;font-family:inherit;color:#666;cursor:pointer}
-.rec-item-actions .rec-del{color:#c0392b;border-color:#f0d5d0}
+.rec-item-actions button{padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;background:var(--b-ffffff,#fff);font-size:12px;font-family:inherit;color:var(--t-666666,#666);cursor:pointer}
+.rec-item-actions .rec-del{color:var(--t-c0392b,#c0392b);border-color:var(--l-f0d5d0,#f0d5d0)}
 .rec-item-actions{align-items:center}
 .rec-item-actions button,.rec-item-actions .rec-lr-cf{white-space:nowrap}
 .rec-item-actions button{flex:none}
@@ -472,41 +488,41 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-item-actions .rec-lr-cf{display:flex;align-items:baseline;min-width:0}
 .rec-item-actions .rec-cf-fix{flex:none}
 .rec-item-actions .rec-cf-nm{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;min-width:0;display:inline-block;vertical-align:baseline}
-.rec-item-actions .rec-lr-open{color:#b8860b;border-color:#e8d49a}
-.rec-item-actions .rec-del-yes{background:#c0392b;color:#fff;border-color:#c0392b}
-.rec-item-actions .rec-lr-cf{font-size:12px;color:#c0392b}
+.rec-item-actions .rec-lr-open{color:var(--t-b8860b,#b8860b);border-color:var(--l-e8d49a,#e8d49a)}
+.rec-item-actions .rec-del-yes{background:var(--b-c0392b,#c0392b);color:var(--t-ffffff,#fff);border-color:var(--l-c0392b,#c0392b)}
+.rec-item-actions .rec-lr-cf{font-size:12px;color:var(--t-c0392b,#c0392b)}
 .rec-item-name{min-height:22px;display:flex;justify-content:center;align-items:baseline;gap:4px;min-width:0}
 .rec-item-name .rec-nm,.rec-item-name .rec-lrt{cursor:pointer;transition:color .15s;
   /* 擴大點擊範圍（上下 6px、左右 4px）但不改版面 */
   padding:6px 4px;margin:-6px -4px}
-.rec-item-name .rec-nm{color:#aaa;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rec-item-name .rec-nm.on{color:#1a1a1a}
+.rec-item-name .rec-nm{color:var(--t-aaaaaa,#aaa);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-item-name .rec-nm.on{color:var(--t-1a1a1a,#1a1a1a)}
 /* 選到的那個：粗體＋加深（切換過之後才標，預設不標） */
 .rec-item-name.touched .rec-nm.on{font-weight:700}
 /* 回顧表：常駐超連結樣式的細灰線（同「產生生命回顧表 ›」） */
-.rec-item-name .rec-lrt{color:#d4bf87;font-weight:400;white-space:nowrap;text-decoration:underline} /* 用字體本身的底線：顏色、粗細跟著字變 */
-.rec-item-name .rec-lrt.on{color:#b8860b;font-weight:700}
-.rec-item-name .rec-sep{color:#ccc}
+.rec-item-name .rec-lrt{color:var(--t-d4bf87,#d4bf87);font-weight:400;white-space:nowrap;text-decoration:underline} /* 用字體本身的底線：顏色、粗細跟著字變 */
+.rec-item-name .rec-lrt.on{color:var(--t-b8860b,#b8860b);font-weight:700}
+.rec-item-name .rec-sep{color:var(--t-cccccc,#ccc)}
 .rec-item-confirm{margin-top:6px;text-align:center;font-size:12px}
-.rec-empty{color:#bbb;font-size:13px;text-align:center;padding:16px 0}
+.rec-empty{color:var(--t-bbbbbb,#bbb);font-size:13px;text-align:center;padding:16px 0}
 /* 合盤 */
-.rec-check{width:16px;height:16px;accent-color:#b8860b;cursor:pointer;margin:0;display:block}
+.rec-check{width:16px;height:16px;accent-color:var(--l-b8860b,#b8860b);cursor:pointer;margin:0;display:block}
 .rec-check-wrap{width:24px;display:flex;align-items:center;justify-content:flex-start}
-.rec-pair-footer{border-bottom:1px solid #eee;padding:0 0 14px;margin-top:-2px;margin-bottom:14px;background:#fff;display:none}
+.rec-pair-footer{border-bottom:1px solid var(--l-eeeeee,#eee);padding:0 0 14px;margin-top:-2px;margin-bottom:14px;background:var(--b-ffffff,#fff);display:none}
 .rec-pair-footer.show{display:block}
-.rec-pair-sticky{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 4px 6px -6px rgba(0,0,0,.15)}
+.rec-pair-sticky{position:sticky;top:0;z-index:5;background:var(--b-ffffff,#fff);box-shadow:0 4px 6px -6px rgba(0,0,0,.15)}
 .rec-pair-sticky:empty{display:none}
-.rec-pair-names{font-size:12px;color:#888;text-align:center;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rec-pair-btn{width:100%;padding:9px;border:1px solid #d8c48a;border-radius:20px;background:#fffdf5;color:#8a6d1a;font-size:13px;font-family:inherit;letter-spacing:.15em;cursor:pointer;transition:all .15s}
-.rec-pair-btn:disabled{border-color:#e5e5e5;background:#fafafa;color:#bbb;cursor:default}
+.rec-pair-names{font-size:12px;color:var(--t-888888,#888);text-align:center;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-pair-btn{width:100%;padding:9px;border:1px solid var(--l-d8c48a,#d8c48a);border-radius:20px;background:var(--b-fffdf5,#fffdf5);color:var(--t-8a6d1a,#8a6d1a);font-size:13px;font-family:inherit;letter-spacing:.15em;cursor:pointer;transition:all .15s}
+.rec-pair-btn:disabled{border-color:var(--l-e5e5e5,#e5e5e5);background:var(--b-fafafa,#fafafa);color:var(--t-bbbbbb,#bbb);cursor:default}
 .pair-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:110}
 .pair-overlay.open{display:block}
-.pair-panel{position:absolute;inset:0;margin:0 auto;width:100%;max-width:560px;height:100%;background:#fff;box-shadow:0 0 12px rgba(0,0,0,.15);display:flex;flex-direction:column;font-family:'M PLUS Rounded 1c',sans-serif}
+.pair-panel{position:absolute;inset:0;margin:0 auto;width:100%;max-width:560px;height:100%;background:var(--b-ffffff,#fff);box-shadow:0 0 12px rgba(0,0,0,.15);display:flex;flex-direction:column;font-family:'M PLUS Rounded 1c',sans-serif}
 .pair-panel-body{flex:1;overflow-y:auto;padding:8px 12px 32px}
 .pair-persons{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:14px;padding:10px 0 4px}
 .pp-col{flex:1 1 0;min-width:0}
-.pp-col .pp-name{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:500;font-size:12px;color:#1a1a1a;text-align:center;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pp-block+.pp-block{margin-top:16px;padding-top:14px;border-top:1px dashed #ddd}
+.pp-col .pp-name{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:500;font-size:12px;color:var(--t-1a1a1a,#1a1a1a);text-align:center;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-block+.pp-block{margin-top:16px;padding-top:14px;border-top:1px dashed var(--l-dddddd,#ddd)}
 .pair-persons .num-header{padding-bottom:5px;margin-bottom:6px}
 .pair-persons .cal-title{font-size:8px;margin:6px 0 2px;font-weight:500}
 .pair-persons .num-cell{padding:2px 0}
@@ -519,37 +535,37 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 /* 陽曆／陰曆兩個 num-header+num-row 區塊之間加間隔，避免陽曆數字列跟陰曆標題列黏在一起；
    間隔量跟 num-header 本身 margin-bottom（粗格線後的留白）一致 */
 .pp-block .num-row+.num-header{margin-top:8px}
-.pair-sec-title{font-size:14px;color:#1a1a1a;letter-spacing:.2em;text-align:center;margin:22px 0 4px;font-weight:500}
-.pair-sec-sub{font-size:10px;color:#555;letter-spacing:.1em;text-align:center;margin-bottom:10px}
-.pair-set-label{font-size:11px;color:#b8860b;text-align:center;letter-spacing:.1em;margin:14px 0 2px;font-family:'MPLUS1Code',monospace}
+.pair-sec-title{font-size:14px;color:var(--t-1a1a1a,#1a1a1a);letter-spacing:.2em;text-align:center;margin:22px 0 4px;font-weight:500}
+.pair-sec-sub{font-size:10px;color:var(--t-555555,#555);letter-spacing:.1em;text-align:center;margin-bottom:10px}
+.pair-set-label{font-size:11px;color:var(--t-b8860b,#b8860b);text-align:center;letter-spacing:.1em;margin:14px 0 2px;font-family:'MPLUS1Code',monospace}
 /* 矩陣（緣／份共用） */
 .relnum-matrix{display:flex;flex-direction:column;align-items:center;flex-shrink:0;min-width:74px}
-.relnum{font-size:15px;font-weight:500;color:#1a1a1a;font-family:'MPLUS1Code',monospace;line-height:1.4;text-align:center}
+.relnum{font-size:15px;font-weight:500;color:var(--t-1a1a1a,#1a1a1a);font-family:'MPLUS1Code',monospace;line-height:1.4;text-align:center}
 .relnum-mid{display:flex;align-items:center;gap:5px}
 .relnum-mid .relnum{min-width:20px;display:inline-block}
 .relnum-bracket{display:inline-flex;align-items:center}
-.relnum-bkt{font-size:20px;color:#bbb;font-weight:300;line-height:1;font-family:'M PLUS Rounded 1c',sans-serif}
-.relnum-inner{display:grid;grid-template-columns:repeat(2,14px);gap:1px 6px;font-size:12px;color:#555;font-family:'MPLUS1Code',monospace;text-align:center;line-height:1.3;padding:2px 5px}
-.relnum-label{font-size:10px;color:#999;margin-top:5px;letter-spacing:.05em;text-align:center}
-.relnum-sub{font-size:10px;color:#ccc;font-family:'MPLUS1Code',monospace;text-align:center;line-height:1.4}
+.relnum-bkt{font-size:20px;color:var(--t-bbbbbb,#bbb);font-weight:300;line-height:1;font-family:'M PLUS Rounded 1c',sans-serif}
+.relnum-inner{display:grid;grid-template-columns:repeat(2,14px);gap:1px 6px;font-size:12px;color:var(--t-555555,#555);font-family:'MPLUS1Code',monospace;text-align:center;line-height:1.3;padding:2px 5px}
+.relnum-label{font-size:10px;color:var(--t-999999,#999);margin-top:5px;letter-spacing:.05em;text-align:center}
+.relnum-sub{font-size:10px;color:var(--t-cccccc,#ccc);font-family:'MPLUS1Code',monospace;text-align:center;line-height:1.4}
 .relnum-blank{visibility:hidden}
 .bond-row{display:flex;justify-content:flex-start;gap:6px;overflow-x:auto;padding:8px 2px;-webkit-overflow-scrolling:touch}
 .bond-row::after,.bond-row::before{content:'';margin:auto}
 /* 份：固定六欄 grid，不橫滑；minmax(0,1fr) 讓欄寬不被內容撐開 */
 .rhythm-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:8px 2px 12px}
-.rhythm-seg{border-left:1px solid #e0e0e0;padding:0 4px;display:flex;flex-direction:column;align-items:center;min-width:0}
-.rhythm-seg:last-child{border-right:1px solid #e0e0e0}
+.rhythm-seg{border-left:1px solid var(--l-e0e0e0,#e0e0e0);padding:0 4px;display:flex;flex-direction:column;align-items:center;min-width:0}
+.rhythm-seg:last-child{border-right:1px solid var(--l-e0e0e0,#e0e0e0)}
 .rhythm-slot{min-height:38px;display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;width:100%}
 .rhythm-slot-top{justify-content:flex-end;margin-bottom:6px}
 .rhythm-slot-bottom{justify-content:flex-start;margin-top:6px}
-.rhythm-date{font-size:10px;color:#333;font-family:'MPLUS1Code',monospace;text-align:left;line-height:1.3;white-space:nowrap}
-.rhythm-name{font-size:9px;color:#999;font-family:'MPLUS1Code',monospace;text-align:left;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rhythm-flow{font-size:9px;color:#bbb;font-family:'MPLUS1Code',monospace;text-align:left;line-height:1.3;white-space:nowrap}
+.rhythm-date{font-size:10px;color:var(--t-333333,#333);font-family:'MPLUS1Code',monospace;text-align:left;line-height:1.3;white-space:nowrap}
+.rhythm-name{font-size:9px;color:var(--t-999999,#999);font-family:'MPLUS1Code',monospace;text-align:left;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rhythm-flow{font-size:9px;color:var(--t-bbbbbb,#bbb);font-family:'MPLUS1Code',monospace;text-align:left;line-height:1.3;white-space:nowrap}
 .rhythm-nav{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px}
-.rhythm-nav-btn{font-size:11px;color:#666;border:1px solid #ddd;border-radius:20px;padding:3px 10px;text-align:center;cursor:pointer;background:none;white-space:nowrap}
-.rhythm-nav-btn:hover{color:#555;border-color:#bbb}
-.rhythm-nav-btn:active{background:#f0f0f0}
-.rhythm-nav-range{font-size:11px;color:#1a1a1a;font-family:'MPLUS1Code',monospace;text-align:center}
+.rhythm-nav-btn{font-size:11px;color:var(--t-666666,#666);border:1px solid var(--l-dddddd,#ddd);border-radius:20px;padding:3px 10px;text-align:center;cursor:pointer;background:none;white-space:nowrap}
+.rhythm-nav-btn:hover{color:var(--t-555555,#555);border-color:var(--l-bbbbbb,#bbb)}
+.rhythm-nav-btn:active{background:var(--b-f0f0f0,#f0f0f0)}
+.rhythm-nav-range{font-size:11px;color:var(--t-1a1a1a,#1a1a1a);font-family:'MPLUS1Code',monospace;text-align:center}
 
 /* 窄螢幕（手機）專用：緣的九宮格、份的時間軸都共用 relnum-* 矩陣樣式，
    縮小到手機寬度能一次看到緣 9 組、份至少 5 組，不影響 iPad 原本大小 */
@@ -620,22 +636,22 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
   .rhythm-seg .relnum-label,.rhythm-seg .relnum-sub{font-size:9px}
 }
 /* 工作密碼（英文名字計算，2026/12 新增） */
-.wc-section{margin-top:12px;border-top:1px solid #e8e8e8;padding-top:20px;padding-bottom:16px;text-align:center}
+.wc-section{margin-top:12px;border-top:1px solid var(--l-e8e8e8,#e8e8e8);padding-top:20px;padding-bottom:16px;text-align:center}
 .wc-inputs{display:flex;flex-direction:column;gap:10px}
 /* 姓名輸入區左右各內縮 20px，不跟上下格線同寬（只套最外層，別名清單本身也用 .wc-inputs，不能重複內縮） */
 #wcSection > .wc-inputs{padding:0 20px}
 .wc-row{display:flex;gap:10px}
 .wc-field{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .wc-field.wc-surname{flex:0 0 34%}
-.wc-field label{font-size:11px;color:#999;letter-spacing:.05em;text-align:center}
+.wc-field label{font-size:11px;color:var(--t-999999,#999);letter-spacing:.05em;text-align:center}
 /* 姓名輸入框高 32px；字體維持 16px（iOS Safari 小於 16px 會自動放大） */
-.wc-field input{border:1px solid #ddd;border-radius:6px;padding:0 4px;height:32px;font-size:16px;font-family:'MPLUS1Code',monospace;color:#1a1a1a;outline:none;background:#fff;width:100%;text-align:center;text-transform:uppercase}
-.wc-field input:focus{border-color:#666}
-.wc-field input::placeholder{color:#ccc;text-transform:none}
+.wc-field input{border:1px solid var(--l-dddddd,#ddd);border-radius:6px;padding:0 4px;height:32px;font-size:16px;font-family:'MPLUS1Code',monospace;color:var(--t-1a1a1a,#1a1a1a);outline:none;background:var(--b-ffffff,#fff);width:100%;text-align:center;text-transform:uppercase}
+.wc-field input:focus{border-color:var(--l-666666,#666)}
+.wc-field input::placeholder{color:var(--t-cccccc,#ccc);text-transform:none}
 .wc-alias-row{position:relative}
-.wc-del{-webkit-appearance:none;appearance:none;position:absolute;top:-6px;right:-6px;width:28px;height:28px;border:none;background:none;color:#aaa;font-size:16px;line-height:28px;padding:0;cursor:pointer;font-family:inherit;z-index:1}
+.wc-del{-webkit-appearance:none;appearance:none;position:absolute;top:-6px;right:-6px;width:28px;height:28px;border:none;background:none;color:var(--t-aaaaaa,#aaa);font-size:16px;line-height:28px;padding:0;cursor:pointer;font-family:inherit;z-index:1}
 .wc-results{margin-top:12px;text-align:left}
-.wc-card{padding:14px 0;border-top:1px dashed #ddd}
+.wc-card{padding:14px 0;border-top:1px dashed var(--l-dddddd,#ddd)}
 /* 最後一張卡片底部縮 2px：英文姓名數最後一行到流年分隔線＝32px，跟其他主要區塊一致（本區 padding-bottom 16px＋流年 margin-top 16px），跟位格→靈魂本質一致 */
 .wc-card:last-child{padding-bottom:0}
 /* 沒有結果時，區塊最後一行是「新增別名 +」：名字輸入框到流年實線＝40px（輸入框→按鈕 8＋按鈕 20＋按鈕→實線 12） */
@@ -646,13 +662,20 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .wc-add-row{margin:-2px 0 0}
 #wcAliasList:empty{display:none}
 .wc-ref-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:6px;font-family:'MPLUS1Code',monospace;font-size:12px;text-align:center}
-.wc-ref-table th{color:#888;font-weight:500;border-bottom:1px solid #ddd;padding:2px 0}
+.wc-ref-table th{color:var(--t-888888,#888);font-weight:500;border-bottom:1px solid var(--l-dddddd,#ddd);padding:2px 0}
 /* 字母列的上下間距：原本（行高1.7＋上下各1px）約10px，減半約5px */
-.wc-ref-table td{padding:0;line-height:1.45;color:#1a1a1a}
+.wc-ref-table td{padding:0;line-height:1.45;color:var(--t-1a1a1a,#1a1a1a)}
 .wc-ref-table+.wc-ref-table{margin-top:8px}
-.wc-sub{font-size:12px;color:#666;font-family:'MPLUS1Code',monospace;text-align:center;line-height:1.6}
-.wc-sub b{color:#1a1a1a;font-weight:500}
-.wc-alt{font-size:11px;color:#aaa;font-family:'MPLUS1Code',monospace;text-align:center;margin-top:4px}
+.wc-sub{font-size:12px;color:var(--t-666666,#666);font-family:'MPLUS1Code',monospace;text-align:center;line-height:1.6}
+.wc-sub b{color:var(--t-1a1a1a,#1a1a1a);font-weight:500}
+.wc-alt{font-size:11px;color:var(--t-aaaaaa,#aaa);font-family:'MPLUS1Code',monospace;text-align:center;margin-top:4px}
+#themeBtn{position:absolute;top:66px;left:20px;right:auto}
+#themeBtn[hidden]{display:none}
+/* App 夜間模式配色（tools/dark-palette.py 產生）：只有 html.dark 才定義變數，其餘情況一律用 var() 裡的原色 */
+html.dark{color-scheme:dark;--b-1a1a1a:#ece7dc;--b-333333:#e2ddd2;--b-c0392b:#d9604f;--b-d4a017:#e8bd4f;--b-d6eaff:#213449;--b-e0e0e0:#3b3832;--b-e8e8e8:#34322d;--b-eeeeee:#2c2a26;--b-f0f0f0:#2a2825;--b-f5f5f5:#141311;--b-f9f9f9:#232220;--b-fafafa:#232220;--b-fdf0c8:#3c341f;--b-fdf6e0:#302c1e;--b-ffd6d6:#4b2b2b;--b-fff5f5:#3a2525;--b-fff8e1:#34301e;--b-fff9d6:#36311d;--b-fffdf5:#2d291e;--b-fffdf6:#2d291e;--b-ffffff:#1e1d1a;--l-1a1a1a:#8a8478;--l-666666:#5e5a51;--l-b8860b:#e3b24e;--l-bbbbbb:#55514a;--l-c0392b:#f07062;--l-cccccc:#4c4840;--l-d4a017:#e8bd4f;--l-d8c48a:#6a5c35;--l-dddddd:#413d36;--l-e0e0e0:#3b3832;--l-e5e5e5:#38352f;--l-e74c3c:#f27a6d;--l-e8c97a:#7a6532;--l-e8d49a:#6f5f33;--l-e8e8e8:#34322d;--l-eeeeee:#2c2a26;--l-f0d080:#8c7434;--l-f0d5d0:#4a302c;--t-000000:#f4efe4;--t-1a1a1a:#ece7dc;--t-2c8a4a:#62c98f;--t-2e9e5b:#62c98f;--t-333333:#e2ddd2;--t-444444:#d0cabd;--t-488850:#80c58a;--t-4a90d9:#78acea;--t-4a9a4a:#80c58a;--t-555555:#c2bcaf;--t-666666:#aaa497;--t-777777:#9a9488;--t-888888:#8e887c;--t-8a6d1a:#d9b866;--t-999999:#7f7a6f;--t-aaaaaa:#736e64;--t-b8860b:#e3b24e;--t-bbbbbb:#625e55;--t-c0392b:#f07062;--t-cccccc:#58544c;--t-d4bf87:#8f7d4c;--t-e06c75:#f08d95;--t-ffffff:#1e1d1a}
+/* 沒指定底色的輸入框（紀錄面板等）在深色系統樣式下會變成系統灰，統一成頁面底色 */
+html.dark :where(input:not([type=file]),textarea,select){background-color:#1e1d1a}
+html.dark input::placeholder,html.dark textarea::placeholder{color:#625e55}
 </style>
 <script>
 document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' : 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js') + '"><\/script>');
@@ -660,7 +683,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261212v1';
+  window.APP_VERSION='20261212v2';
 </script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -673,13 +696,14 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <div class="page">
   <div class="header">
     <button class="lang-btn" id="langBtn" type="button" onclick="toggleLang()" autocorrect="off" autocapitalize="off" spellcheck="false">EN</button>
+    <button class="lang-btn" id="themeBtn" type="button" hidden onclick="cycleTheme()" autocorrect="off" autocapitalize="off" spellcheck="false"></button>
     <button class="lang-btn" id="recordsBtn" type="button" onclick="openRecordsPanel()" autocorrect="off" autocapitalize="off" spellcheck="false"><span id="recordsBtnText">紀錄</span></button>
     <h1 style="font-size:22px;font-weight:500;letter-spacing:.15em;line-height:1.5">
       <svg id="titleSvg" width="130" height="32" viewBox="0 0 130 32" style="display:block;margin:0 auto"><defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e74c3c"/><stop offset="20%" stop-color="#e67e22"/><stop offset="40%" stop-color="#f1c40f"/><stop offset="60%" stop-color="#2ecc71"/><stop offset="80%" stop-color="#3498db"/><stop offset="100%" stop-color="#9b59b6"/></linearGradient></defs><text x="50%" y="24" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif" font-size="22" font-weight="500" letter-spacing="2" fill="url(#rg)">彩虹數字</text></svg>
       <svg id="titleSvgEn" width="280" height="32" viewBox="0 0 280 32" style="display:none;margin:0 auto"><defs><linearGradient id="rge" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e74c3c"/><stop offset="20%" stop-color="#e67e22"/><stop offset="40%" stop-color="#f1c40f"/><stop offset="60%" stop-color="#2ecc71"/><stop offset="80%" stop-color="#3498db"/><stop offset="100%" stop-color="#9b59b6"/></linearGradient></defs><text id="titleMain" x="50%" y="24" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif" font-size="22" font-weight="500" letter-spacing="1" fill="url(#rge)">Rainbow Numerology</text></svg>
-      <span style="display:block;font-size:19px;font-weight:400;letter-spacing:.1em;color:#1a1a1a" id="titleSub">計算器</span>
+      <span style="display:block;font-size:19px;font-weight:400;letter-spacing:.1em;color:var(--t-1a1a1a,#1a1a1a)" id="titleSub">計算器</span>
     </h1>
-    <div id="todayDisplay" style="font-size:13px;color:#555;margin-top:6px;text-align:center;line-height:1.8"></div>
+    <div id="todayDisplay" style="font-size:13px;color:var(--t-555555,#555);margin-top:6px;text-align:center;line-height:1.8"></div>
   </div>
   <div class="input-area">
     <div class="input-note" id="inputNote">請輸入西元陽曆生日</div>
@@ -707,7 +731,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
       </div>
     </div>
     <div class="bd2-hint-row">
-      <span id="bd2HintPrefix" style="color:#bbb;font-size:11px;letter-spacing:.02em">如果你除了閏月還有第三組生日，</span><button type="button" id="btnBd2Toggle" class="bd2-hint-btn" onclick="toggleBd2()">按這裡→ +</button>
+      <span id="bd2HintPrefix" style="color:var(--t-bbbbbb,#bbb);font-size:11px;letter-spacing:.02em">如果你除了閏月還有第三組生日，</span><button type="button" id="btnBd2Toggle" class="bd2-hint-btn" onclick="toggleBd2()">按這裡→ +</button>
     </div>
     <div class="input-row bd2-row hidden" id="bd2Row" style="gap:6px">
       <div class="input-group" style="flex:1">
@@ -740,16 +764,16 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
         <div id="stagesCapture" style="padding:0 0 4px">
         <div class="cal-section" id="gregSection"></div>
         <div class="cal-section" id="lunSection"></div>
-        <div class="cal-section hidden" id="leapDivider" style="border-top:1px dashed #ddd;margin-top:16px;padding-top:8px"><div id="leapDividerText" style="text-align:center;font-size:11px;color:#bbb;letter-spacing:.1em;padding:0 0 8px">— 閏月第二組 —</div></div>
+        <div class="cal-section hidden" id="leapDivider" style="border-top:1px dashed var(--l-dddddd,#ddd);margin-top:16px;padding-top:8px"><div id="leapDividerText" style="text-align:center;font-size:11px;color:var(--t-bbbbbb,#bbb);letter-spacing:.1em;padding:0 0 8px">— 閏月第二組 —</div></div>
         <div class="cal-section hidden" id="gregSection2" style="margin-top:0"></div>
         <div class="cal-section hidden" id="lunSection2"></div>
-        <div class="cal-section hidden" id="slot3Divider" style="border-top:1px dashed #ddd;margin-top:16px;padding-top:8px"><div id="slot3DividerText" style="text-align:center;font-size:11px;color:#bbb;letter-spacing:.1em;padding:0 0 8px">— 第二組生日 —</div></div>
+        <div class="cal-section hidden" id="slot3Divider" style="border-top:1px dashed var(--l-dddddd,#ddd);margin-top:16px;padding-top:8px"><div id="slot3DividerText" style="text-align:center;font-size:11px;color:var(--t-bbbbbb,#bbb);letter-spacing:.1em;padding:0 0 8px">— 第二組生日 —</div></div>
         <div class="cal-section hidden" id="gregSection3" style="margin-top:0"></div>
         <div class="cal-section hidden" id="lunSection3"></div>
         </div>
-        <div class="screenshot-btn-wrap" style="text-align:center;padding:16px 0 12px"><button id="screenshotBtn" onclick="takeScreenshot()" class="screenshot-btn" style="padding:4px 14px;border:1px solid #ddd;border-radius:14px;font-size:12px;color:#888;letter-spacing:.08em;background:#fff;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='#bbb';this.style.color='#555'" onmouseout="this.style.borderColor='#ddd';this.style.color='#888'">📷 <span id="screenshotText">儲存截圖</span></button></div>
+        <div class="screenshot-btn-wrap" style="text-align:center;padding:16px 0 12px"><button id="screenshotBtn" onclick="takeScreenshot()" class="screenshot-btn" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);letter-spacing:.08em;background:var(--b-ffffff,#fff);cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--l-bbbbbb,#bbb)';this.style.color='var(--t-555555,#555)'" onmouseout="this.style.borderColor='var(--l-dddddd,#ddd)';this.style.color='var(--t-888888,#888)'">📷 <span id="screenshotText">儲存截圖</span></button></div>
         <div class="innate-section" id="innateSection">
-          <div class="section-title" id="innateTitle" style="display:grid;grid-template-columns:auto 1fr auto;align-items:center"><button disabled style="-webkit-appearance:none;appearance:none;background:none;border:none;font-size:10px;font-family:inherit;font-weight:inherit;line-height:inherit;margin:0;padding:0 4px 0 8px;white-space:nowrap;visibility:hidden">展開 ▼</button><span id="innateTitleText">先天數</span><button onclick="toggleNineGrid(this)" style="-webkit-appearance:none;appearance:none;background:none;border:none;cursor:pointer;color:#aaa;font-size:10px;font-family:inherit;font-weight:inherit;line-height:inherit;margin:0;padding:0 4px 0 8px;white-space:nowrap">展開 ▼</button></div>
+          <div class="section-title" id="innateTitle" style="display:grid;grid-template-columns:auto 1fr auto;align-items:center"><button disabled style="-webkit-appearance:none;appearance:none;background:none;border:none;font-size:10px;font-family:inherit;font-weight:inherit;line-height:inherit;margin:0;padding:0 4px 0 8px;white-space:nowrap;visibility:hidden">展開 ▼</button><span id="innateTitleText">先天數</span><button onclick="toggleNineGrid(this)" style="-webkit-appearance:none;appearance:none;background:none;border:none;cursor:pointer;color:var(--t-aaaaaa,#aaa);font-size:10px;font-family:inherit;font-weight:inherit;line-height:inherit;margin:0;padding:0 4px 0 8px;white-space:nowrap">展開 ▼</button></div>
           <div id="nineGridSection"></div>
           <div id="nineGridSection2" class="hidden rec-divider"></div>
           <div id="nineGridSection3" class="hidden rec-divider"></div>
@@ -763,7 +787,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
           <div id="phaseBlock"></div>
         </div>
         <div class="soul-section" id="soulSection">
-          <div class="section-title" style="text-align:center"><span id="soulTitleWrap" style="position:relative;display:inline-block"><span id="soulTitleText">靈魂本質</span><button onclick="openSoulRefModal()" style="-webkit-appearance:none;appearance:none;background:none;border:1px solid #ccc;border-radius:50%;width:16px;height:16px;font-size:10px;line-height:1;color:#888;cursor:pointer;padding:0;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px">?</button></span></div>
+          <div class="section-title" style="text-align:center"><span id="soulTitleWrap" style="position:relative;display:inline-block"><span id="soulTitleText">靈魂本質</span><button onclick="openSoulRefModal()" style="-webkit-appearance:none;appearance:none;background:none;border:1px solid var(--l-cccccc,#ccc);border-radius:50%;width:16px;height:16px;font-size:10px;line-height:1;color:var(--t-888888,#888);cursor:pointer;padding:0;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px">?</button></span></div>
           <div class="soul-country-row">
             <label for="soulCountry" id="soulCountryLabelText">對照國家</label>
             <select id="soulCountry" onchange="onSoulCountryChange(this)">
@@ -779,11 +803,11 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
               <option value="CUSTOM" id="soulOptCustom">自訂國家／地區</option>
             </select>
           </div>
-          <div id="soulCustomLabel" class="hidden" style="font-size:11px;color:#2c8a4a;margin-top:4px"></div>
+          <div id="soulCustomLabel" class="hidden" style="font-size:11px;color:var(--t-2c8a4a,#2c8a4a);margin-top:4px"></div>
           <div id="soulOutput"></div>
         </div>
         <div class="wc-section" id="wcSection">
-          <div class="section-title" style="text-align:center"><span style="position:relative;display:inline-block"><span id="wcTitleText">英文姓名數</span><button type="button" onclick="openWcRefModal()" aria-label="?" style="-webkit-appearance:none;appearance:none;background:none;border:1px solid #ccc;border-radius:50%;width:16px;height:16px;font-size:10px;line-height:1;color:#888;cursor:pointer;padding:0;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px">?</button></span></div>
+          <div class="section-title" style="text-align:center"><span style="position:relative;display:inline-block"><span id="wcTitleText">英文姓名數</span><button type="button" onclick="openWcRefModal()" aria-label="?" style="-webkit-appearance:none;appearance:none;background:none;border:1px solid var(--l-cccccc,#ccc);border-radius:50%;width:16px;height:16px;font-size:10px;line-height:1;color:var(--t-888888,#888);cursor:pointer;padding:0;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px">?</button></span></div>
           <div class="wc-inputs">
             <div class="wc-row">
               <div class="wc-field">
@@ -802,8 +826,8 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
         </div>
         <div class="flow-block" id="flowBlock">
           <div id="flowYearBlock"></div>
-          <div id="flowMonthBlock" style="margin-top:20px;padding-top:21px;border-top:1px solid #e8e8e8"></div>
-          <div id="flowDayBlock" style="margin-top:20px;padding-top:21px;border-top:1px solid #e8e8e8"></div>
+          <div id="flowMonthBlock" style="margin-top:20px;padding-top:21px;border-top:1px solid var(--l-e8e8e8,#e8e8e8)"></div>
+          <div id="flowDayBlock" style="margin-top:20px;padding-top:21px;border-top:1px solid var(--l-e8e8e8,#e8e8e8)"></div>
         </div>
       </div>
       <div class="panel" id="panel1"><div id="gregFlowTable"></div></div>
@@ -815,12 +839,12 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
     </div>
   </div>
   <div style="text-align:center;padding:16px 20px 16px;font-family:'M PLUS Rounded 1c',sans-serif">
-    <a href="https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01" target="_blank" id="coffeeBtn" style="display:inline-block;padding:4px 14px;border:1px solid #ddd;border-radius:14px;font-size:12px;color:#888;text-decoration:none;letter-spacing:.08em;transition:all .15s" onmouseover="this.style.borderColor='#bbb';this.style.color='#555'" onmouseout="this.style.borderColor='#ddd';this.style.color='#888'">☕ 請我喝杯咖啡</a>
+    <a href="https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01" target="_blank" id="coffeeBtn" style="display:inline-block;padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);text-decoration:none;letter-spacing:.08em;transition:all .15s" onmouseover="this.style.borderColor='var(--l-bbbbbb,#bbb)';this.style.color='var(--t-555555,#555)'" onmouseout="this.style.borderColor='var(--l-dddddd,#ddd)';this.style.color='var(--t-888888,#888)'">☕ 請我喝杯咖啡</a>
   </div>
-  <div style="text-align:center;padding:16px 20px 24px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:11px;color:#bbb;letter-spacing:.05em">
-    <span style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0">© 2026 Eric CH / <a id="footerStudio" href="https://www.therootshollow.com" target="_blank" style="color:inherit;text-decoration:none;">樹根樹洞</a>·　<a href="https://instagram.com/eric.hypnotist" target="_blank" style="color:#bbb;text-decoration:none;display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg> @eric.hypnotist</a></span><br>
-    <a href="https://www.therootshollow.com" target="_blank" style="color:#bbb;text-decoration:none">www.therootshollow.com</a>
-    <div id="appVersion" style="margin-top:6px;font-size:10px;color:#ccc">版本 20261212v1</div>
+  <div style="text-align:center;padding:16px 20px 24px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:11px;color:var(--t-bbbbbb,#bbb);letter-spacing:.05em">
+    <span style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0">© 2026 Eric CH / <a id="footerStudio" href="https://www.therootshollow.com" target="_blank" style="color:inherit;text-decoration:none;">樹根樹洞</a>·　<a href="https://instagram.com/eric.hypnotist" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none;display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg> @eric.hypnotist</a></span><br>
+    <a href="https://www.therootshollow.com" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none">www.therootshollow.com</a>
+    <div id="appVersion" style="margin-top:6px;font-size:10px;color:var(--t-cccccc,#ccc)">版本 20261212v2</div>
   </div>
 </div>
 <div class="records-overlay" id="recordsOverlay" onclick="if(event.target===this)closeRecordsPanel()">
@@ -835,9 +859,9 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
       <button class="rec-save-btn" id="recSaveBtn" onclick="saveRecord()">儲存這筆生日</button>
       <div class="rec-msg" id="recMsg"></div>
       <div class="rec-section-title-row" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 20px">
-        <button id="recImportBtn" onclick="document.getElementById('recImportFile').click()" style="padding:4px 14px;border:1px solid #ddd;border-radius:14px;font-size:12px;color:#888;background:#fff;cursor:pointer;font-family:inherit"><span id="recImportBtnText">匯入</span></button>
+        <button id="recImportBtn" onclick="document.getElementById('recImportFile').click()" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><span id="recImportBtnText">匯入</span></button>
         <div class="rec-section-title" id="recListTitle" style="margin:0">已存紀錄</div>
-        <button id="recExportBtn" onclick="exportRecords()" style="padding:4px 14px;border:1px solid #ddd;border-radius:14px;font-size:12px;color:#888;background:#fff;cursor:pointer;font-family:inherit"><span id="recExportBtnText">匯出</span></button>
+        <button id="recExportBtn" onclick="exportRecords()" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><span id="recExportBtnText">匯出</span></button>
         <input type="file" id="recImportFile" accept="application/json,.json" style="display:none" onchange="importRecordsFile(event)">
       </div>
       <div class="rec-field rec-search-wrap" style="margin-bottom:10px">
@@ -854,16 +878,16 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
     <div class="records-panel-head"><button class="records-panel-lang" id="pairLangBtn" type="button" onclick="toggleLang()" autocorrect="off" autocapitalize="off" spellcheck="false">EN</button><div class="pair-panel-titleblock"><svg id="pairTitleSvg" width="90" height="22" viewBox="0 0 130 32" style="display:block;margin:0 auto"><defs><linearGradient id="prg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e74c3c"/><stop offset="20%" stop-color="#e67e22"/><stop offset="40%" stop-color="#f1c40f"/><stop offset="60%" stop-color="#2ecc71"/><stop offset="80%" stop-color="#3498db"/><stop offset="100%" stop-color="#9b59b6"/></linearGradient></defs><text x="50%" y="24" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif" font-size="22" font-weight="500" letter-spacing="2" fill="url(#prg)">彩虹數字</text></svg><svg id="pairTitleSvgEn" width="150" height="22" viewBox="0 0 280 32" style="display:none;margin:0 auto"><defs><linearGradient id="prge" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e74c3c"/><stop offset="20%" stop-color="#e67e22"/><stop offset="40%" stop-color="#f1c40f"/><stop offset="60%" stop-color="#2ecc71"/><stop offset="80%" stop-color="#3498db"/><stop offset="100%" stop-color="#9b59b6"/></linearGradient></defs><text x="50%" y="24" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif" font-size="22" font-weight="500" letter-spacing="1" fill="url(#prge)">Rainbow Numerology</text></svg><span id="pairPanelTitle">關係的緣與份</span></div><button class="records-panel-close" onclick="closePairPanel()">×</button></div>
     <div class="pair-panel-body">
       <div id="pairCapture"></div>
-      <div class="screenshot-btn-wrap" style="text-align:center;padding:16px 0 4px"><button id="pairShotBtn" onclick="takePairScreenshot()" class="screenshot-btn" style="padding:7px 18px;border:1px solid #ddd;border-radius:20px;font-size:12px;color:#888;letter-spacing:.08em;background:#fff;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='#bbb';this.style.color='#555'" onmouseout="this.style.borderColor='#ddd';this.style.color='#888'">📷 <span id="pairShotText">儲存截圖</span></button></div>
+      <div class="screenshot-btn-wrap" style="text-align:center;padding:16px 0 4px"><button id="pairShotBtn" onclick="takePairScreenshot()" class="screenshot-btn" style="padding:7px 18px;border:1px solid var(--l-dddddd,#ddd);border-radius:20px;font-size:12px;color:var(--t-888888,#888);letter-spacing:.08em;background:var(--b-ffffff,#fff);cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--l-bbbbbb,#bbb)';this.style.color='var(--t-555555,#555)'" onmouseout="this.style.borderColor='var(--l-dddddd,#ddd)';this.style.color='var(--t-888888,#888)'">📷 <span id="pairShotText">儲存截圖</span></button></div>
     </div>
   </div>
 </div>
 <div id="soulRefModal" class="soul-modal-overlay hidden" onclick="if(event.target===this)closeSoulRefModal()">
   <div class="soul-modal-card" style="width:min(90vw,360px);max-height:80vh;overflow:hidden;position:relative;padding:0">
-    <button onclick="closeSoulRefModal()" aria-label="Close" style="position:absolute;top:10px;left:10px;z-index:2;-webkit-appearance:none;appearance:none;background:#fff;border:none;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.15);width:28px;height:28px;font-size:20px;line-height:1;color:#999;cursor:pointer;padding:0">×</button>
+    <button onclick="closeSoulRefModal()" aria-label="Close" style="position:absolute;top:10px;left:10px;z-index:2;-webkit-appearance:none;appearance:none;background:var(--b-ffffff,#fff);border:none;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.15);width:28px;height:28px;font-size:20px;line-height:1;color:var(--t-999999,#999);cursor:pointer;padding:0">×</button>
     <div style="max-height:80vh;overflow-y:auto;padding:20px">
       <h3 id="soulRefModalTitleText">靈魂本質對照表</h3>
-      <div id="soulRefNoticeText" style="font-size:10px;color:#aaa;text-align:center;margin-bottom:10px">內容僅供參考，非絕對定論</div>
+      <div id="soulRefNoticeText" style="font-size:10px;color:var(--t-aaaaaa,#aaa);text-align:center;margin-bottom:10px">內容僅供參考，非絕對定論</div>
       <div id="soulRefAlienDescText" class="ref-desc-title">0系列（未來印記／宇宙資料庫）</div>
       <div id="soulRefAlienTable" style="font-size:12px;margin-bottom:14px"></div>
       <div id="soulRefEarthDescText" class="ref-desc-title">9系列（過去印記／地球資料庫）</div>
@@ -877,10 +901,10 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 </div>
 <div id="wcRefModal" class="soul-modal-overlay hidden" onclick="if(event.target===this)closeWcRefModal()">
   <div class="soul-modal-card" style="width:min(90vw,360px);max-height:80vh;overflow:hidden;position:relative;padding:0">
-    <button onclick="closeWcRefModal()" aria-label="Close" style="position:absolute;top:10px;left:10px;z-index:2;-webkit-appearance:none;appearance:none;background:#fff;border:none;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.15);width:28px;height:28px;font-size:20px;line-height:1;color:#999;cursor:pointer;padding:0">×</button>
+    <button onclick="closeWcRefModal()" aria-label="Close" style="position:absolute;top:10px;left:10px;z-index:2;-webkit-appearance:none;appearance:none;background:var(--b-ffffff,#fff);border:none;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.15);width:28px;height:28px;font-size:20px;line-height:1;color:var(--t-999999,#999);cursor:pointer;padding:0">×</button>
     <div style="max-height:80vh;overflow-y:auto;padding:20px">
       <h3 id="wcRefTitleText">字母數字對照表</h3>
-      <div id="wcRefBody" style="font-size:12px;line-height:1.7;color:#333"></div>
+      <div id="wcRefBody" style="font-size:12px;line-height:1.7;color:var(--t-333333,#333)"></div>
     </div>
   </div>
 </div>
@@ -1074,6 +1098,20 @@ function setTabLabel(el,str){
   }
 }
 
+// App 夜間模式按鈕：自動 → 淺色 → 深色 循環
+function updateThemeBtn(){
+  const b=document.getElementById('themeBtn');if(!b||!window.__isNative)return;
+  b.hidden=false;
+  const m=window.__themeMode||'auto';
+  b.textContent=lang==='en'?({auto:'Auto',light:'Light',dark:'Dark'})[m]:({auto:'自動',light:'淺色',dark:'深色'})[m];
+}
+function cycleTheme(){
+  const order=['auto','light','dark'];
+  window.__themeMode=order[(order.indexOf(window.__themeMode||'auto')+1)%3];
+  try{localStorage.setItem('themeMode',window.__themeMode);}catch(e){}
+  if(typeof gtag==='function') gtag('event','theme_switch',{mode:window.__themeMode});
+  window.__applyTheme();
+}
 function toggleLang(){
   lang=lang==='zh'?'en':'zh';
   if(typeof gtag==='function') gtag('event','lang_switch',{lang:lang});
@@ -1133,6 +1171,7 @@ function applyLang(){
   document.getElementById('coffeeBtn').href=t('coffeeUrl');
   document.getElementById('footerStudio').textContent=t('studio');
   document.getElementById('langBtn').textContent=t('langBtn');
+  updateThemeBtn();
   const pairLangBtn=document.getElementById('pairLangBtn');
   if(pairLangBtn) pairLangBtn.textContent=t('langBtn');
   if(lang==='en'){document.getElementById('titleSvg').style.display='none';document.getElementById('titleSvgEn').style.display='block';}
@@ -1423,11 +1462,11 @@ function renderNineGrids(gInnate,lInnate,gPathNums,lPathNums,gDestNums,lDestNums
     const pCnt=pathNums.filter(n=>n===num).length;
     const total=iCnt+pCnt+dCnt;
     const countHtml=total>0
-      ?`<span style="position:absolute;bottom:3px;right:4px;color:#888;font-size:10px;font-weight:700;line-height:1">×${total}</span>`
+      ?`<span style="position:absolute;bottom:3px;right:4px;color:var(--t-888888,#888);font-size:10px;font-weight:700;line-height:1">×${total}</span>`
       :'';
     let cellStyle='position:relative;';
-    if(dCnt>0) cellStyle+='background:#FFF8E1;outline:2px solid #F0D080;outline-offset:-1px';
-    else if(pCnt>0) cellStyle+='background:#FFFDF5';
+    if(dCnt>0) cellStyle+='background:var(--b-fff8e1,#FFF8E1);outline:2px solid var(--l-f0d080,#F0D080);outline-offset:-1px';
+    else if(pCnt>0) cellStyle+='background:var(--b-fffdf5,#FFFDF5)';
     return`<div class="nine-cell" style="${cellStyle}"><div class="nine-cell-spacer"></div><span class="nine-cell-num">${num}</span><div class="nine-cell-spacer"></div>${shapesHtml(iCnt,pCnt,dCnt)}${countHtml}</div>`;
   }
   function makeGrid(innate,pathNums,destNums){
@@ -1438,11 +1477,11 @@ function renderNineGrids(gInnate,lInnate,gPathNums,lPathNums,gDestNums,lDestNums
     const zdCnt=destNums.filter(n=>n===0).length;
     const zTotal=ziCnt+zpCnt+zdCnt;
     const zeroHtml=zTotal>0
-      ?`<span style="position:absolute;bottom:3px;right:4px;color:#888;font-size:10px;font-weight:700;line-height:1">×${zTotal}</span>`
+      ?`<span style="position:absolute;bottom:3px;right:4px;color:var(--t-888888,#888);font-size:10px;font-weight:700;line-height:1">×${zTotal}</span>`
       :'';
     let zCellStyle='position:relative;';
-    if(zdCnt>0) zCellStyle+='background:#FFF8E1;outline:2px solid #F0D080;outline-offset:-1px';
-    else if(zpCnt>0) zCellStyle+='background:#FFFDF5';
+    if(zdCnt>0) zCellStyle+='background:var(--b-fff8e1,#FFF8E1);outline:2px solid var(--l-f0d080,#F0D080);outline-offset:-1px';
+    else if(zpCnt>0) zCellStyle+='background:var(--b-fffdf5,#FFFDF5)';
     return`<div class="nine-grid">${gridHtml}</div><div class="nine-grid-row3"><div class="nine-cell-empty"></div><div class="nine-cell" style="${zCellStyle}"><div class="nine-cell-spacer"></div><span class="nine-cell-num">0</span><div class="nine-cell-spacer"></div>${shapesHtml(ziCnt,zpCnt,zdCnt)}${zeroHtml}</div><div class="nine-cell-empty"></div></div>`;
   }
   function makeInnateNums(innate){
@@ -1460,12 +1499,12 @@ function renderNineGrids(gInnate,lInnate,gPathNums,lPathNums,gDestNums,lDestNums
   const gridHtmlStr=`
     <div class="nine-grid-wrap">
       <div class="nine-grid-side">
-        <div class="nine-grid-label" style="font-size:13px;color:#1a1a1a;text-align:center;margin-bottom:8px;font-family:'MPLUS1Code',monospace">${t('greg')}(+)</div>
+        <div class="nine-grid-label" style="font-size:13px;color:var(--t-1a1a1a,#1a1a1a);text-align:center;margin-bottom:8px;font-family:'MPLUS1Code',monospace">${t('greg')}(+)</div>
         <div class="innate-nums" style="justify-content:center;margin-bottom:8px">${makeInnateNums(gInnate)}</div>
         <div class="nine-grid-collapsible">${makeGrid(gInnate,gPathNums,gDestNums)}</div>
       </div>
       <div class="nine-grid-side">
-        <div class="nine-grid-label" style="font-size:13px;color:#1a1a1a;text-align:center;margin-bottom:8px;font-family:'MPLUS1Code',monospace">${t('lun')}(-)</div>
+        <div class="nine-grid-label" style="font-size:13px;color:var(--t-1a1a1a,#1a1a1a);text-align:center;margin-bottom:8px;font-family:'MPLUS1Code',monospace">${t('lun')}(-)</div>
         <div class="innate-nums" style="justify-content:center;margin-bottom:8px">${makeInnateNums(lInnate)}</div>
         <div class="nine-grid-collapsible">${makeGrid(lInnate,lPathNums,lDestNums)}</div>
       </div>
@@ -1593,12 +1632,12 @@ function _phaseTrianglePoints(){
 function _phaseFlowTspans(sign,str,lv){
   // 配色比照流年卡片：路徑段落用 #999，最後的位格數用 #1a1a1a，等級用 #4a90d9（皆粗體，因為這裡只顯示目前流年）
   const parts=str.split('/');
-  let out=`<tspan fill="#1a1a1a">${sign}</tspan>`;
+  let out=`<tspan style="fill:var(--t-1a1a1a,#1a1a1a)">${sign}</tspan>`;
   parts.forEach((p,i)=>{
-    if(i===parts.length-1) out+=`<tspan fill="#1a1a1a">${p}</tspan>`;
-    else out+=`<tspan fill="#999">${p}/</tspan>`;
+    if(i===parts.length-1) out+=`<tspan style="fill:var(--t-1a1a1a,#1a1a1a)">${p}</tspan>`;
+    else out+=`<tspan style="fill:var(--t-999999,#999)">${p}/</tspan>`;
   });
-  if(lv!==undefined&&lv!==null) out+=`<tspan fill="#4a90d9" font-size="8">${lv}</tspan>`;
+  if(lv!==undefined&&lv!==null) out+=`<tspan style="fill:var(--t-4a90d9,#4a90d9)" font-size="8">${lv}</tspan>`;
   return out;
 }
 function _phaseTriangleSVG(sign,currentK,currentStr,currentLv){
@@ -1618,7 +1657,7 @@ function _phaseTriangleSVG(sign,currentK,currentStr,currentLv){
     const isCurrent=(k===currentK);
     const innerX=innerPts[i].x, innerY=innerPts[i].y;
     const r=isCurrent?3.6:2;
-    svg+=`<circle class="phase-dot${isCurrent?' current':''}" cx="${p.x}" cy="${p.y}" r="${r}"${isCurrent?' stroke="#fff" stroke-width="0.8"':''}/>`;
+    svg+=`<circle class="phase-dot${isCurrent?' current':''}" cx="${p.x}" cy="${p.y}" r="${r}"${isCurrent?' style="stroke:var(--b-ffffff,#fff)" stroke-width="0.8"':''}/>`;
     svg+=`<text class="phase-pos${isCurrent?' current':''}" x="${innerX}" y="${innerY}" text-anchor="middle" dominant-baseline="middle">${k}</text>`;
     if(isCurrent){
       const dx=p.x-cx, dy=p.y-cy, len=Math.hypot(dx,dy)||1;
@@ -1826,9 +1865,9 @@ function renderFlowDay(el,sets,todayY,todayM,todayD){
   const prevMonthLabel=lang==='en'?'‹ Prev':'‹ 前一月';
   const nextMonthLabel=lang==='en'?'Next ›':'後一月 ›';
   const monthNavHtml=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-    <button onclick="if(_flowDayNavMonth===1){_flowDayNavMonth=12;_flowDayNavYear--;}else{_flowDayNavMonth--;}_reRenderFlowDay()" style="background:none;border:1px solid #ddd;border-radius:20px;padding:3px 10px;font-size:11px;color:#666;cursor:pointer">${prevMonthLabel}</button>
+    <button onclick="if(_flowDayNavMonth===1){_flowDayNavMonth=12;_flowDayNavYear--;}else{_flowDayNavMonth--;}_reRenderFlowDay()" style="background:none;border:1px solid var(--l-dddddd,#ddd);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--t-666666,#666);cursor:pointer">${prevMonthLabel}</button>
     <span style="font-size:13px;font-weight:600">+${calYear}/${String(calMonth).padStart(2,'0')}</span>
-    <button onclick="if(_flowDayNavMonth===12){_flowDayNavMonth=1;_flowDayNavYear++;}else{_flowDayNavMonth++;}_reRenderFlowDay()" style="background:none;border:1px solid #ddd;border-radius:20px;padding:3px 10px;font-size:11px;color:#666;cursor:pointer">${nextMonthLabel}</button>
+    <button onclick="if(_flowDayNavMonth===12){_flowDayNavMonth=1;_flowDayNavYear++;}else{_flowDayNavMonth++;}_reRenderFlowDay()" style="background:none;border:1px solid var(--l-dddddd,#ddd);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--t-666666,#666);cursor:pointer">${nextMonthLabel}</button>
   </div>`;
   let html='<div class="flow-new-section">';
   sets.forEach((s,idx)=>{
@@ -1914,9 +1953,9 @@ function renderFlowYearTable(el,birthY,birthM,birthD,innate,isGreg,isLeap,h=null
 
   // 圖例
   const legend=`<div class="guardian-legend">
-    <div class="legend-item"><div class="legend-dot" style="background:#ffd6d6"></div><span>${t('g4')}</span></div>
-    <div class="legend-item"><div class="legend-dot" style="background:#fff9d6"></div><span>${t('g5')}</span></div>
-    <div class="legend-item"><div class="legend-dot" style="background:#d6eaff"></div><span>${t('g6')}</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--b-ffd6d6,#ffd6d6)"></div><span>${t('g4')}</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--b-fff9d6,#fff9d6)"></div><span>${t('g5')}</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--b-d6eaff,#d6eaff)"></div><span>${t('g6')}</span></div>
   </div>`;
 
   const sign=isGreg?'<span class="cal-sign">(+)</span>':'<span class="cal-sign">(-)</span>';
@@ -1955,9 +1994,9 @@ function renderFlowYearTable(el,birthY,birthM,birthD,innate,isGreg,isLeap,h=null
     :['立定目標','佈局試探','清理舊習','格局抉擇','循心出航','修補療癒','回顧感恩','結算整備','沉澱蛻變'];
   const phaseCells=Array.from({length:9},(_,i)=>{
     const isActive=(i+1)===currentPhase;
-    const bg=isActive?'background:#fdf0c8;':'background:#fff;';
-    const color=isActive?'color:#b8860b;font-weight:600;':'color:#bbb;';
-    const nameColor=isActive?'color:#b8860b;font-weight:500;':'color:#ccc;';
+    const bg=isActive?'background:var(--b-fdf0c8,#fdf0c8);':'background:var(--b-ffffff,#fff);';
+    const color=isActive?'color:var(--t-b8860b,#b8860b);font-weight:600;':'color:var(--t-bbbbbb,#bbb);';
+    const nameColor=isActive?'color:var(--t-b8860b,#b8860b);font-weight:500;':'color:var(--t-cccccc,#ccc);';
     return`<div class="fyt-col">
       <div class="fyt-cell age-row" style="${bg}"><div class="fyt-age" style="${color}">${lang==='en'?`Phase ${i+1}`:`位格${i+1}`}</div></div>
       <div class="fyt-cell num-row" style="border-bottom:none;${bg}"><div class="fyt-age" style="${nameColor}white-space:normal;word-break:break-word;line-height:1.3;text-align:center;padding:2px 1px">${phaseNames[i]}</div></div>
@@ -2394,7 +2433,7 @@ function takeScreenshot(){
   const origText=document.getElementById('screenshotText').textContent;
   document.getElementById('screenshotText').textContent='截圖中...';
   btn.disabled=true;
-  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fff'}).then(canvas=>{
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fff',onclone:d=>d.documentElement.classList.remove('dark')}).then(canvas=>{
     const link=document.createElement('a');
     const y=document.getElementById('inputYear').value||'rainbow';
     const mo=document.getElementById('inputMonth').value||'';
@@ -3168,7 +3207,7 @@ function takePairScreenshot(){
   const origText=txt.textContent;
   txt.textContent='截圖中...';
   btn.disabled=true;
-  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fff',windowWidth:window.innerWidth}).then(canvas=>{
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fff',onclone:d=>d.documentElement.classList.remove('dark'),windowWidth:window.innerWidth}).then(canvas=>{
     const link=document.createElement('a');
     const list=getRecords();
     const sel=(_pairLastIds||[]).map(id=>list.find(r=>r.id===id)).filter(Boolean);
@@ -3403,7 +3442,7 @@ function renderSoulChart(bodyInfo,fuInfo,stages,currentStageName){
   for(let j=0;j<SOUL_TOTAL_LEN;j++){
     if(j===SOUL_NOW_IDX) continue;
     const x=((2+2*j)/36*100).toFixed(4)+'%';
-    tickLines+=`<line x1="${x}" x2="${x}" y1="0" y2="100%" stroke="#ddd" stroke-width="1" stroke-dasharray="3 3"/>`;
+    tickLines+=`<line x1="${x}" x2="${x}" y1="0" y2="100%" style="stroke:var(--l-dddddd,#ddd)" stroke-width="1" stroke-dasharray="3 3"/>`;
   }
   items+=`<div class="soul-tl-ticks" style="grid-column:1/-1;grid-row:1/7"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${tickLines}</svg></div>`;
   items+=`<div class="soul-tl-nowline" style="grid-column:${3+SOUL_NOW_IDX*2}/span 1;grid-row:1/7"></div>`;
@@ -3461,7 +3500,7 @@ function renderSoulResultForBirthday(country,custom,by,bm,bd,bh,bmn){
   const missingTime=(bh===null||bmn===null);
   const adjResult=soulCalcAdjYear(country,by,bm,bd,custom);
   if(adjResult.adjYear===null){
-    return `<div style="color:#c0392b;font-size:12px;margin-top:8px">${adjResult.note}</div>`;
+    return `<div style="color:var(--t-c0392b,#c0392b);font-size:12px;margin-top:8px">${adjResult.note}</div>`;
   }
   const {bodyNum,fuNum}=soulBodyCalc(by,adjResult.adjYear,bm,bd);
   const bodyInfo=soulBodyTitle(bodyNum);
@@ -3474,7 +3513,7 @@ function renderSoulResultForBirthday(country,custom,by,bm,bd,bh,bmn){
 
   let html='';
   if(missingTime){
-    html+=`<div style="color:#c0392b;font-size:11px;margin-bottom:6px">${t('soulMissingTimeNote')}</div>`;
+    html+=`<div style="color:var(--t-c0392b,#c0392b);font-size:11px;margin-bottom:6px">${t('soulMissingTimeNote')}</div>`;
   }
   html+=renderSoulTrackBlock({
     refLabel,refDateStr,yearLabel:t('soulSkyNumLabel'),yearStr:soulYearStr,
@@ -3519,7 +3558,7 @@ function renderSoulSection(){
   let html='';
   _soulSets.forEach(set=>{
     if(set.dividerKey){
-      html+=`<div style="border-top:1px dashed #ddd;margin-top:16px;padding-top:8px;text-align:center;font-size:11px;color:#bbb;letter-spacing:.1em">${t(set.dividerKey)}</div>`;
+      html+=`<div style="border-top:1px dashed var(--l-dddddd,#ddd);margin-top:16px;padding-top:8px;text-align:center;font-size:11px;color:var(--t-bbbbbb,#bbb);letter-spacing:.1em">${t(set.dividerKey)}</div>`;
     }
     html+=renderSoulResultForBirthday(country,custom,set.by,set.bm,set.bd,set.bh,set.bmn);
   });
@@ -3543,11 +3582,11 @@ function renderSoulTrackBlock({refLabel,refDateStr,yearLabel,yearStr,bodyNum,fuN
   }).join('｜');
 
   let html='<div class="soul-track">';
-  html+=`<div class="soul-numline" style="color:#999"><span class="lab">${refLabel}</span><span class="num">${refDateStr}</span><span class="title" style="margin-left:14px;color:#999">${yearLabel}：</span><span class="num" style="color:#999">${yearStr}</span></div>`;
+  html+=`<div class="soul-numline" style="color:var(--t-999999,#999)"><span class="lab">${refLabel}</span><span class="num">${refDateStr}</span><span class="title" style="margin-left:14px;color:var(--t-999999,#999)">${yearLabel}：</span><span class="num" style="color:var(--t-999999,#999)">${yearStr}</span></div>`;
   html+=`<div class="soul-numline"><span class="lab">${t('soulBodyLabel')}</span><span class="num soul-body-num">【${bodyNum}】</span><span class="title">${bodyInfo.title}</span></div>`;
   html+=`<div class="soul-numline"><span class="lab">${t('soulFuLabel')}</span><span class="num soul-fu-num">【${fuNum}】</span><span class="title">${fuInfo.title}</span></div>`;
   if(bodyInfo.exceeded||fuInfo.exceeded){
-    html+=`<div style="font-size:10px;color:#bbb;margin-top:-2px">⁺ ${t('soulExceedNote')}</div>`;
+    html+=`<div style="font-size:10px;color:var(--t-bbbbbb,#bbb);margin-top:-2px">⁺ ${t('soulExceedNote')}</div>`;
   }
   html+=`<div class="soul-yang-line">${t('soulYangPlanLabel')}｜${yangLine}｜</div>`;
   html+=`<div class="soulChartWrap">${renderSoulChart(bodyInfo,fuInfo,stages,currentStageName)}</div>`;
@@ -3600,22 +3639,22 @@ function openSoulRefModal(){
   const dimData=lang==='en'?SOUL_DIMENSION_REF_EN:SOUL_DIMENSION_REF;
   const alienList=document.getElementById('soulRefAlienTable');
   alienList.innerHTML=alienData.map(r=>
-    `<div style="padding:6px 0;border-bottom:1px solid #eee">
+    `<div style="padding:6px 0;border-bottom:1px solid var(--l-eeeeee,#eee)">
       <div>${lang==='en'?`${r.n}×0 — <strong>${r.title}</strong>`:`${r.n}顆0：<strong>${r.title}</strong>`}</div>
-      ${r.note?`<div style="color:#666;font-size:11px;margin-top:2px">${r.note}</div>`:''}
+      ${r.note?`<div style="color:var(--t-666666,#666);font-size:11px;margin-top:2px">${r.note}</div>`:''}
     </div>`
   ).join('');
   const earthList=document.getElementById('soulRefEarthTable');
   earthList.innerHTML=earthData.map(r=>
-    `<div style="padding:6px 0;border-bottom:1px solid #eee">
+    `<div style="padding:6px 0;border-bottom:1px solid var(--l-eeeeee,#eee)">
       <div>${lang==='en'?`${r.n}×9 — <strong>${r.title}</strong>`:`${r.n}顆9：<strong>${r.title}</strong>`}</div>
-      ${r.note?`<div style="color:#666;font-size:11px;margin-top:2px">${r.note}</div>`:''}
+      ${r.note?`<div style="color:var(--t-666666,#666);font-size:11px;margin-top:2px">${r.note}</div>`:''}
     </div>`
   ).join('');
   const dimColWidth=lang==='en'?'':'width:7.2em;';
   const dimTbody=document.getElementById('soulRefDimTable');
   dimTbody.innerHTML=dimData.map(r=>
-    `<tr style="border-bottom:1px solid #eee"><td colspan="2" style="padding:5px 4px;font-weight:600;white-space:nowrap;${dimColWidth}text-align:center;vertical-align:top">${r.title}</td><td style="padding:5px 4px;color:#666;font-size:11px">${r.desc}</td></tr>`
+    `<tr style="border-bottom:1px solid var(--l-eeeeee,#eee)"><td colspan="2" style="padding:5px 4px;font-weight:600;white-space:nowrap;${dimColWidth}text-align:center;vertical-align:top">${r.title}</td><td style="padding:5px 4px;color:var(--t-666666,#666);font-size:11px">${r.desc}</td></tr>`
   ).join('');
   document.getElementById('soulRefModal').classList.remove('hidden');
 }
