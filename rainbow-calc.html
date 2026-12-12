@@ -2388,8 +2388,8 @@ function takeScreenshot(){
     const dy=document.getElementById('inputDay').value||'';
     const name=mo&&dy?`${y}-${mo}-${dy}`:y;
     link.download=`彩虹數字_${name}.png`;
-    link.href=canvas.toDataURL('image/png');
-    link.click();
+    if(window.__isNative) canvas.toBlob(b=>nativeShareBlob(b,link.download),'image/png');
+    else{link.href=canvas.toDataURL('image/png');link.click();}
     document.getElementById('screenshotText').textContent=origText;
     btn.disabled=false;
   }).catch(()=>{
@@ -2537,9 +2537,22 @@ function saveRecordsList(list){
   localStorage.setItem(RECORDS_KEY,JSON.stringify(list));
 }
 
+// ── App 版存檔：WKWebView 不支援 <a download>，改寫到暫存檔再叫出 iOS 分享選單 ──
+async function nativeShareBlob(blob,filename){
+  const P=window.Capacitor&&window.Capacitor.Plugins;
+  const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob);});
+  const w=await P.Filesystem.writeFile({path:filename,data:b64,directory:'CACHE'});
+  try{await P.Share.share({title:filename.replace(/\.[^.]+$/,''),files:[w.uri]});}catch(e){/* 使用者取消分享 */}
+}
 function exportRecords(){
   const list=getRecords();
   const blob=new Blob([JSON.stringify(list,null,2)],{type:'application/json'});
+  if(window.__isNative){
+    const d=new Date();
+    nativeShareBlob(blob,`彩虹數字_紀錄_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);
+    if(typeof gtag==='function') gtag('event','records_exported');
+    return;
+  }
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
   const today=new Date();
@@ -3148,8 +3161,8 @@ function takePairScreenshot(){
     const sel=(_pairLastIds||[]).map(id=>list.find(r=>r.id===id)).filter(Boolean);
     const nm=sel.length===2?`${sel[0].name}x${sel[1].name}`:t('pairShot');
     link.download=`彩虹數字_${t('pairShot')}_${nm}.png`;
-    link.href=canvas.toDataURL('image/png');
-    link.click();
+    if(window.__isNative) canvas.toBlob(b=>nativeShareBlob(b,link.download),'image/png');
+    else{link.href=canvas.toDataURL('image/png');link.click();}
     txt.textContent=origText;
     btn.disabled=false;
   }).catch(()=>{
@@ -4010,6 +4023,11 @@ async function _lrMakePdf(){
   }
 }
 async function _lrSharePdf(file,auto){
+  if(window.__isNative){
+    try{await nativeShareBlob(file,file.name);}catch(e){alert(t('lrPdfFail'));}
+    _lrPdfFile=null;_lrSetPrintBtn('lrPrint',false);
+    return;
+  }
   const canShare=navigator.canShare&&navigator.canShare({files:[file]});
   if(canShare){
     try{
