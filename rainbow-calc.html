@@ -16,6 +16,15 @@ window.isNativeApp = function(){
   return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 };
 window.__isNative = window.isNativeApp(); // 只判斷一次，結果快取起來，避免重複呼叫
+// App 開機畫面（工作室 logo）：頁面載入完成才收起，至少顯示 1 秒；最多 8 秒保底（避免離線時字型／GA 卡住 load 事件）
+if(window.__isNative){
+  (function(){
+    var t0=Date.now(),done=false;
+    function hide(){if(done)return;done=true;try{window.Capacitor.Plugins.SplashScreen.hide({fadeOutDuration:300});}catch(e){}}
+    window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1000-(Date.now()-t0)));});
+    setTimeout(hide,8000);
+  })();
+}
 document.write('<script src="' + (window.__isNative ? 'lib/lunar.js' : 'https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js') + '"><\/script>');
 </script>
 <style>
