@@ -732,7 +732,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261213v3';
+  window.APP_VERSION='20261214v1';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -805,7 +805,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
         <div class="input-row name-row hidden" id="moreName">
       <div class="input-group" style="flex:1">
         <label id="labelName">姓名或暱稱</label>
-        <input type="text" id="inputName" class="name-input" maxlength="30" placeholder="可不填" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" oninput="_xUser=null;renderSummaryIfReady();updateMoreBtn()">
+        <input type="text" id="inputName" class="name-input" maxlength="30" placeholder="可不填" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" oninput="_xUser=null;renderSummaryIfReady();updateMoreBtn();syncNameToLr()">
       </div>
     </div>
     <div class="input-row" style="gap:6px">
@@ -947,7 +947,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
     <span style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0">© 2026 Eric CH / <a id="footerStudio" href="https://www.therootshollow.com" target="_blank" style="color:inherit;text-decoration:none;">樹根樹洞</a>·　<a href="https://instagram.com/eric.hypnotist" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none;display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg> @eric.hypnotist</a></span><br>
     <a href="https://www.therootshollow.com" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none">www.therootshollow.com</a>
     <div class="theme-pair" id="themePair" hidden><button type="button" data-m="light" onclick="setThemeMode('light')" aria-label="淺色"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg></button><button type="button" data-m="dark" onclick="setThemeMode('dark')" aria-label="深色"><svg viewBox="0 0 16 16"><path d="M13.6 10.4A6 6 0 0 1 5.6 2.4a6 6 0 1 0 8 8z" fill="currentColor"/></svg></button></div>
-    <div id="appVersion" style="margin-top:6px;font-size:10px;color:var(--t-cccccc,#ccc)">版本 20261213v3</div>
+    <div id="appVersion" style="margin-top:6px;font-size:10px;color:var(--t-cccccc,#ccc)">版本 20261214v1</div>
   </div>
 </div>
 <div class="records-overlay" id="recordsOverlay" onclick="if(event.target===this)closeRecordsPanel()">
@@ -1093,7 +1093,7 @@ const T={
     soulExceedNote:'超過對照表範圍，無前例可循',
     pairShot:'合盤',
     bd3Divider:'— 閏月以外的其他生日 —',
-    lrOpen:'產生生命回顧表 ›', lrBack:'關閉', lrTitle:'生命回顧表', lrSub:'彩虹數字學', lrName:'名字', lrYear:'回顧年度',
+    lrOpen:'產生生命回顧表 ›', lrBack:'關閉', lrTitle:'生命回顧表', lrSub:'彩虹數字學', lrName:'姓名或暱稱', lrYear:'回顧年度',
     lrPortrait:'直式', lrLandscape:'橫式', lrPortraitSub:'一頁 18 年', lrLandscapeSub:'一頁 9 年', lrPrint:'列印 ／ 另存 PDF', lrHint:'也可用瀏覽器列印',
     lrTapTip:'點表格任一列可以輸入內容，也可以列印空白表格自行填寫。', lrEdPrev:'‹ 上一年', lrEdNext:'下一年 ›', lrEdDone:'完成', lrEdClose:'關閉',
     lrEdDraft:'會自動暫存在這台裝置 · 存成紀錄可長期保存', lrEdRec:'會自動儲存到紀錄', lrEdOkDraft:'✓ 已暫存', lrEdOkRec:'✓ 已儲存',
@@ -1159,7 +1159,7 @@ const T={
     soulExceedNote:'Beyond the reference table — no precedent yet',
     pairShot:'Synastry',
     bd3Divider:'— Other Birthday —',
-    lrOpen:'Generate Life Review ›', lrBack:'Close', lrTitle:'Life Review', lrSub:'Rainbow Numerology', lrName:'Name', lrYear:'Review Year',
+    lrOpen:'Generate Life Review ›', lrBack:'Close', lrTitle:'Life Review', lrSub:'Rainbow Numerology', lrName:'Name or nickname', lrYear:'Review Year',
     lrPortrait:'Portrait', lrLandscape:'Landscape', lrPortraitSub:'18 yrs/page', lrLandscapeSub:'9 yrs/page', lrPrint:'Print / Save PDF', lrHint:'You can also use browser print',
     lrTapTip:'Tap a row to add notes, or print it blank to fill in by hand.', lrEdPrev:'‹ Prev year', lrEdNext:'Next year ›', lrEdDone:'Done', lrEdClose:'Close',
     lrEdDraft:'Auto-saved on this device · Save to Records to keep it', lrEdRec:'Auto-saved to Records', lrEdOkDraft:'✓ Saved', lrEdOkRec:'✓ Saved',
@@ -3924,6 +3924,8 @@ function openLifeReview(){
   _lrScrollY=window.scrollY;
   const yr=document.getElementById('lrYear');
   if(!yr.value) yr.value=new Date().getFullYear();
+  { const ln=document.getElementById('lrName'),inN=document.getElementById('inputName');
+    if(ln&&inN&&!ln.value.trim()&&inN.value.trim()) ln.value=inN.value.trim().slice(0,20); }
   applyLifeReviewLang();
   document.body.classList.add('lr-open');
   document.getElementById('lrView').classList.remove('hidden');
@@ -4075,12 +4077,24 @@ function _lrFitZoom(){
   document.getElementById('lrPages').style.setProperty('--lrz',(avail/px).toFixed(3));
 }
 window.addEventListener('resize',()=>{ if(document.body.classList.contains('lr-open')){ _lrFitZoom(); _lrDrawPreview(); } });
-// 紀錄面板的姓名欄 → 生命回顧表的名字欄（在生命回顧表畫面時同步）
+// 紀錄面板的姓名欄 → 生命回顧表的名字欄（在生命回顧表畫面時同步；輸入區姓名也跟著同步）
 document.getElementById('recNameInput').addEventListener('input',function(){
   if(!document.body.classList.contains('lr-open')) return;
   document.getElementById('lrName').value=this.value.slice(0,20);
+  syncNameFromLr();
   renderLifeReview();
 });
+// 輸入區「姓名或暱稱」與生命回顧表「名字」雙向同步（生命回顧表欄位上限 20 字）
+function syncNameToLr(){
+  const ln=document.getElementById('lrName');if(!ln) return;
+  ln.value=document.getElementById('inputName').value.slice(0,20);
+  if(document.body.classList.contains('lr-open')) renderLifeReview();
+}
+function syncNameFromLr(){
+  const inN=document.getElementById('inputName');if(!inN) return;
+  inN.value=document.getElementById('lrName').value;
+  _xUser=null;updateMoreBtn();renderSummaryIfReady();
+}
 // 用 Canvas 直接畫出每一頁（不用 html2canvas：它畫表格文字的垂直位置會偏移）
 // 尺寸單位 mm，K＝每 mm 幾個像素；版面數值比照列印用 CSS（.lr-page／.lr-table）
 const _LR_PT=0.3528; // 1pt = 0.3528mm
@@ -4447,7 +4461,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&_lrEdY!==null) lrEd
   <div class="lr-controls">
     <div class="lr-top"><span></span><div class="lr-head-title" id="lrHeadTitle">生命回顧表</div><button type="button" class="lr-back" id="lrBackBtn" onclick="closeLifeReview()" aria-label="關閉">×</button></div>
     <div class="lr-row lr-row2">
-      <div class="lr-f lr-f-name"><label id="lrNameLabel" for="lrName">名字</label><input id="lrName" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" oninput="renderLifeReview()"></div>
+      <div class="lr-f lr-f-name"><label id="lrNameLabel" for="lrName">姓名或暱稱</label><input id="lrName" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" oninput="syncNameFromLr();renderLifeReview()"></div>
       <div class="lr-f lr-f-year"><label id="lrYearLabel" for="lrYear">回顧年度</label><input id="lrYear" class="lr-num" maxlength="4" inputmode="numeric" autocomplete="off" oninput="renderLifeReview()"></div>
     </div>
     <div class="lr-actions">
