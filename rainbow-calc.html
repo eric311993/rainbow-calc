@@ -736,7 +736,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261214v2';
+  window.APP_VERSION='20261214v3';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -1157,7 +1157,7 @@ const T={
     soulEraUnsupported:'Japanese eras before Meiji are not supported',
     soulFoundingLabel:'Founded', soulEraLabel:'{name} Era Start',
     soulSkyNumLabel:'Adj. Birthday', soulEarthNumLabel:'Adj. Birthday',
-    soulBodyLabel:'Primary Soul', soulFuLabel:'Companion Soul', soulYangPlanLabel:'Ascension Plan',
+    soulBodyLabel:'Primary', soulFuLabel:'Companion', soulYangPlanLabel:'Ascension Plan',
     soulStageAbbr:['C','Y','A','M','E'],
     soulMissingTimeNote:'(Hour or Minute not entered — the Ascension Plan may not display in full)',
     soulExceedNote:'Beyond the reference table — no precedent yet',
@@ -3540,10 +3540,17 @@ const SOUL_DIMENSION_REF_EN=[
 function soulCountChar(str,ch){return str.split('').filter(c=>c===ch).length;}
 function soulTitleFromCounts(c0,c9){
   const eExceed=c9>5, aExceed=c0>6;
-  const e=SOUL_EARTH[Math.min(c9,5)]+(eExceed?'⁺':'');
-  const a=SOUL_ALIEN[Math.min(c0,6)]+(aExceed?'⁺':'');
+  const en=lang==='en';
+  const e=(en?SOUL_EARTH_REF_EN[Math.min(c9,5)].title:SOUL_EARTH[Math.min(c9,5)])+(eExceed?'⁺':'');
+  const a=(en?SOUL_ALIEN_REF_EN[Math.min(c0,6)].title:SOUL_ALIEN[Math.min(c0,6)])+(aExceed?'⁺':'');
   let title;
-  if(c0===0) title=e; else if(c9===0) title=a; else title=`${e}${c0>c9?'升':'歷'}${a}再返`;
+  if(c0===0) title=e; else if(c9===0) title=a;
+  else if(en){
+    // 英文組合稱號只寫次元（5D），不寫 Spirit：travel through／ascend to 後面接空間比接存有自然；單獨出現時才用「5D Spirit」
+    const dim=a.replace(' Spirit','');
+    title=`${e} ${c0>c9?'Ascended to':'Traveled Through'} ${dim}, Then Returned`;
+  }
+  else title=`${e}${c0>c9?'升':'歷'}${a}再返`;
   return {title,c0,c9,exceeded:eExceed||aExceed};
 }
 function soulBodyTitle(numStr){
