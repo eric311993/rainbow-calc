@@ -689,6 +689,42 @@ html.dark{color-scheme:dark;--b-1a1a1a:#ece7dc;--b-333333:#e2ddd2;--b-c0392b:#d9
 /* 沒指定底色的輸入框（紀錄面板等）在深色系統樣式下會變成系統灰，統一成頁面底色 */
 html.dark :where(input:not([type=file]),textarea,select){background-color:#1e1d1a}
 html.dark input::placeholder,html.dark textarea::placeholder{color:#625e55}
+
+/* ── 輸入區姓名欄／五大階段數「展開」區塊 ── */
+.name-row{margin-bottom:12px}
+.input-area .input-group input.name-input{font-family:'M PLUS Rounded 1c',sans-serif}
+.input-group input.name-input::placeholder{font-family:'M PLUS Rounded 1c',sans-serif}
+.sum-dash{color:var(--t-cccccc,#ccc);font-family:'MPLUS1Code',monospace}
+.sum-sn{font-family:'MPLUS1Code',monospace;letter-spacing:0;white-space:nowrap}
+.sum-sn .p{color:var(--t-888888,#888)}
+.sum-sn .d{color:var(--t-1a1a1a,#1a1a1a)}
+.sum-sn .lv{color:var(--t-4a90d9,#4a90d9);font-size:.72em;margin-left:1px}
+.sum-sn.b .p{color:var(--t-555555,#555);font-weight:700}
+.sum-sn.b .d{color:var(--t-000000,#000);font-weight:700}
+.sum-sg{color:var(--t-999999,#999);font-family:'MPLUS1Code',monospace;margin-right:1px}
+#moreName{margin-bottom:12px}
+.bd2-hint-row.more-top{margin:-10px 0 6px}
+#bd2Sub{margin-top:4px}
+.more-sub{font-size:11px;color:var(--t-999999,#999);letter-spacing:.05em;text-align:center;margin:-4px 0 6px}
+
+.x-head{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:16px;padding:0 4px 4px}
+.x-head .l1{display:flex;align-items:baseline;justify-content:center;gap:8px;max-width:100%}
+.x-head .l2{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:12px;color:var(--t-999999,#999)}
+.x-head .en-item{white-space:nowrap}
+.x-head .en-item .sum-sn{font-size:12px}
+.x-head:not(.hidden)+.cal-section{margin-top:0}
+.x-head .nm{font-size:17px;font-weight:500;color:var(--t-1a1a1a,#1a1a1a);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-head .age{font-size:13px;color:var(--t-888888,#888);white-space:nowrap}
+.x-flow{margin-top:14px;padding-top:10px;border-top:1px solid var(--l-e8e8e8,#e8e8e8);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:3px;text-align:center;font-size:13px;align-items:center}
+.x-flow .h{font-size:11px;color:var(--t-999999,#999)}
+.x-flow .ph{font-family:'MPLUS1Code',monospace;color:var(--t-1a1a1a,#1a1a1a)}
+.x-flow .v{white-space:nowrap}
+.x-flow .age2{grid-column:1/-1;font-size:11px;color:var(--t-999999,#999);margin-bottom:2px}
+@media(max-width:360px){.x-flow{font-size:11.5px}}
+.x-head.hidden,.x-flow.hidden{display:none}
+.ud-icon{width:9px;height:9px;fill:currentColor;margin-left:4px;vertical-align:-1px}
+.bd-hide-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-bottom:12px}
+.bd2-hint-btn.x-toggle{top:50%;transform:translateY(-50%);font-size:11px}
 </style>
 <script>
 document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' : 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js') + '"><\/script>');
@@ -696,13 +732,56 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261213v2';
+  window.APP_VERSION='20261213v3';
+  // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
+  const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
+  const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
 </script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-YHXTPYK44G');
+  // ── 所有按鈕點擊統一送 GA 事件：事件名稱 btn_<按鈕代號>（只記點擊次數，不送任何輸入內容）──
+  // 代號取法：onclick 的函式名稱＋簡單參數（如 switchTab(1)→btn_switchTab_1、changePhaseNav(-1)→btn_changePhaseNav_prev）；
+  // 沒有 onclick 的按鈕用 id，再沒有就用 class。點遮罩空白處關閉面板記成 <函式>_bg。原本個別的 GA 事件照舊保留。
+  (function(){
+    function key(el,target){
+      const oc=el.getAttribute('onclick');
+      if(oc){
+        let code=oc.trim();
+        if(/^if\(event\.target===this\)/.test(code)){ if(target!==el) return null; return code.replace(/^if\(event\.target===this\)/,'').match(/^[\w$]+/)[0]+'_bg'; }
+        if(/recImportFile/.test(code)) return 'importRecords';
+        if(/_flowDayNavMonth--/.test(code)) return 'flowDayNav_prev';
+        if(/_flowDayNavMonth\+\+/.test(code)) return 'flowDayNav_next';
+        const m=code.match(/^([\w$]+)\(([^)]*)\)/);
+        if(!m) return null;
+        let k=m[1];
+        const args=m[2].split(',').map(a=>a.trim());
+        args.forEach(a=>{
+          if(a==='-1') k+='_prev';
+          else if(a==='1'&&/Nav|Page|Step/.test(m[1])) k+='_next';
+          else if(/^-?\d+$/.test(a)) k+='_'+a;
+          else if(/^'[\w-]*'$/.test(a)) k+='_'+a.slice(1,-1);
+        });
+        if(args[0]==='this'){ const sec=el.closest('[id]'); if(sec&&sec!==el) k+='_'+sec.id; }
+        return k;
+      }
+      if(el.id) return el.id.replace(/-\d+$/,''); // 紀錄卡片上的 id 帶編號，去掉才不會每筆紀錄各算一個事件
+      const c=(el.className||'').toString().split(/\s+/).filter(Boolean)[0];
+      return c||null;
+    }
+    document.addEventListener('click',function(e){
+      try{
+        const el=e.target.closest&&e.target.closest('button,.tab,[onclick]');
+        if(!el) return;
+        const k=key(el,e.target);
+        if(!k) return;
+        const name=('btn_'+k).replace(/[^A-Za-z0-9_]/g,'_').slice(0,40);
+        gtag('event',name);
+      }catch(_){}
+    },true);
+  })();
 </script>
 </head>
 <body>
@@ -720,6 +799,15 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
   <div class="input-area">
     <div class="input-note" id="inputNote">請輸入西元陽曆生日</div>
     <form autocomplete="off" onsubmit="return false">
+    <div class="bd2-hint-row more-top">
+      <span id="bd2HintPrefix" class="hidden"></span><button type="button" id="btnBd2Toggle" class="bd2-hint-btn" onclick="toggleBd2()">輸入更多 +</button>
+    </div>
+        <div class="input-row name-row hidden" id="moreName">
+      <div class="input-group" style="flex:1">
+        <label id="labelName">姓名或暱稱</label>
+        <input type="text" id="inputName" class="name-input" maxlength="30" placeholder="可不填" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" oninput="_xUser=null;renderSummaryIfReady();updateMoreBtn()">
+      </div>
+    </div>
     <div class="input-row" style="gap:6px">
       <div class="input-group" style="flex:1">
         <label id="labelDate">年</label>
@@ -742,9 +830,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
         <input type="text" id="inputMin" placeholder="MM" maxlength="2" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       </div>
     </div>
-    <div class="bd2-hint-row">
-      <span id="bd2HintPrefix" style="color:var(--t-bbbbbb,#bbb);font-size:11px;letter-spacing:.02em">如果你除了閏月還有第三組生日，</span><button type="button" id="btnBd2Toggle" class="bd2-hint-btn" onclick="toggleBd2()">按這裡→ +</button>
-    </div>
+    <div class="more-sub hidden" id="bd2Sub">閏月以外的其他生日（選填）</div>
     <div class="input-row bd2-row hidden" id="bd2Row" style="gap:6px">
       <div class="input-group" style="flex:1">
         <input type="text" id="inputYear2" placeholder="YYYY" maxlength="4" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -774,16 +860,20 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
     <div class="results">
       <div class="panel active" id="panel0">
         <div id="stagesCapture" style="padding:0 0 4px">
+        <div class="x-head hidden" id="xHead"></div>
         <div class="cal-section" id="gregSection"></div>
         <div class="cal-section" id="lunSection"></div>
+        <div class="x-flow hidden" id="xFlow1"></div>
         <div class="cal-section hidden" id="leapDivider" style="border-top:1px dashed var(--l-dddddd,#ddd);margin-top:16px;padding-top:8px"><div id="leapDividerText" style="text-align:center;font-size:11px;color:var(--t-bbbbbb,#bbb);letter-spacing:.1em;padding:0 0 8px">— 閏月第二組 —</div></div>
         <div class="cal-section hidden" id="gregSection2" style="margin-top:0"></div>
         <div class="cal-section hidden" id="lunSection2"></div>
-        <div class="cal-section hidden" id="slot3Divider" style="border-top:1px dashed var(--l-dddddd,#ddd);margin-top:16px;padding-top:8px"><div id="slot3DividerText" style="text-align:center;font-size:11px;color:var(--t-bbbbbb,#bbb);letter-spacing:.1em;padding:0 0 8px">— 第二組生日 —</div></div>
+        <div class="x-flow hidden" id="xFlow2"></div>
+        <div class="cal-section hidden" id="slot3Divider" style="border-top:1px dashed var(--l-dddddd,#ddd);margin-top:16px;padding-top:8px"><div id="slot3DividerText" style="text-align:center;font-size:11px;color:var(--t-bbbbbb,#bbb);letter-spacing:.1em;padding:0 0 8px">— 閏月以外的其他生日 —</div></div>
         <div class="cal-section hidden" id="gregSection3" style="margin-top:0"></div>
         <div class="cal-section hidden" id="lunSection3"></div>
+        <div class="x-flow hidden" id="xFlow3"></div>
         </div>
-        <div class="screenshot-btn-wrap" style="text-align:center;padding:16px 0 12px"><button id="screenshotBtn" onclick="takeScreenshot()" class="screenshot-btn" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);letter-spacing:.08em;background:var(--b-ffffff,#fff);cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--l-bbbbbb,#bbb)';this.style.color='var(--t-555555,#555)'" onmouseout="this.style.borderColor='var(--l-dddddd,#ddd)';this.style.color='var(--t-888888,#888)'">📷 <span id="screenshotText">儲存截圖</span></button></div>
+        <div class="bd-hide-row"><button type="button" id="btn-bd-toggle" class="bd-toggle-btn" onclick="toggleAllBdHeaders(this)">隱藏生日</button><button type="button" id="screenshotBtn" onclick="takeScreenshot()" class="bd-toggle-btn screenshot-btn">📷 <span id="screenshotText">儲存截圖</span></button></div>
         <div class="innate-section" id="innateSection">
           <div class="section-title" id="innateTitle" style="display:grid;grid-template-columns:auto 1fr auto;align-items:center"><button disabled style="-webkit-appearance:none;appearance:none;background:none;border:none;font-size:10px;font-family:inherit;font-weight:inherit;line-height:inherit;margin:0;padding:0 4px 0 8px;white-space:nowrap;visibility:hidden">展開 ▼</button><span id="innateTitleText">先天數</span><button onclick="toggleNineGrid(this)" style="-webkit-appearance:none;appearance:none;background:none;border:none;cursor:pointer;color:var(--t-aaaaaa,#aaa);font-size:10px;font-family:inherit;font-weight:inherit;line-height:inherit;margin:0;padding:0 4px 0 8px;white-space:nowrap">展開 ▼</button></div>
           <div id="nineGridSection"></div>
@@ -857,7 +947,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
     <span style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0">© 2026 Eric CH / <a id="footerStudio" href="https://www.therootshollow.com" target="_blank" style="color:inherit;text-decoration:none;">樹根樹洞</a>·　<a href="https://instagram.com/eric.hypnotist" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none;display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg> @eric.hypnotist</a></span><br>
     <a href="https://www.therootshollow.com" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none">www.therootshollow.com</a>
     <div class="theme-pair" id="themePair" hidden><button type="button" data-m="light" onclick="setThemeMode('light')" aria-label="淺色"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg></button><button type="button" data-m="dark" onclick="setThemeMode('dark')" aria-label="深色"><svg viewBox="0 0 16 16"><path d="M13.6 10.4A6 6 0 0 1 5.6 2.4a6 6 0 1 0 8 8z" fill="currentColor"/></svg></button></div>
-    <div id="appVersion" style="margin-top:6px;font-size:10px;color:var(--t-cccccc,#ccc)">版本 20261213v2</div>
+    <div id="appVersion" style="margin-top:6px;font-size:10px;color:var(--t-cccccc,#ccc)">版本 20261213v3</div>
   </div>
 </div>
 <div class="records-overlay" id="recordsOverlay" onclick="if(event.target===this)closeRecordsPanel()">
@@ -957,8 +1047,8 @@ const T={
     inputNote:'請輸入西元陽曆生日',
     labelDate:'年', labelMonth:'月', labelDay:'日', labelHour:'時', labelMin:'分', labelTime:'時：分（選填）',
     tab0:'五大\n階段數', tab1:'陽曆¹\n流年表', tab2:'陰曆¹\n流年表', tab1no:'陽曆\n流年表', tab2no:'陰曆\n流年表', tab3:'陽曆²\n流年表', tab4:'陰曆²\n流年表', tab5:'陽曆³\n流年表', tab6:'陰曆³\n流年表',
-    leapDivider:'— 閏月第二組 —', bd2Divider:'— 第二組生日 —',
-    bd2HintPrefix:'如果你除了閏月還有第三組生日，', bd2HintOpen:'按這裡→ +', bd2HintClose:'收起 －',
+    leapDivider:'— 閏月第二組 —', bd2Divider:'— 閏月以外的其他生日 —',
+    bd2HintPrefix:'', bd2HintOpen:'輸入更多', bd2HintClose:'收起', bd2Sub:'閏月以外的其他生日（選填）', labelName:'姓名或暱稱', namePh:'可不填', xOpen:'顯示更多', ageLabel:'歲次',
     innateTitle:'先天數',
     nineLegendInnate:'先天數', nineLegendPath:'後天數', nineLegendPrime:'主命數',
     phaseTitle:'位格',
@@ -1002,7 +1092,7 @@ const T={
     soulMissingTimeNote:'（未填寫「時」或「分」，可能無法顯示完整的揚升計畫）',
     soulExceedNote:'超過對照表範圍，無前例可循',
     pairShot:'合盤',
-    bd3Divider:'— 第三組生日 —',
+    bd3Divider:'— 閏月以外的其他生日 —',
     lrOpen:'產生生命回顧表 ›', lrBack:'關閉', lrTitle:'生命回顧表', lrSub:'彩虹數字學', lrName:'名字', lrYear:'回顧年度',
     lrPortrait:'直式', lrLandscape:'橫式', lrPortraitSub:'一頁 18 年', lrLandscapeSub:'一頁 9 年', lrPrint:'列印 ／ 另存 PDF', lrHint:'也可用瀏覽器列印',
     lrTapTip:'點表格任一列可以輸入內容，也可以列印空白表格自行填寫。', lrEdPrev:'‹ 上一年', lrEdNext:'下一年 ›', lrEdDone:'完成', lrEdClose:'關閉',
@@ -1023,8 +1113,8 @@ const T={
     inputNote:'Enter your birthday below',
     labelDate:'Year', labelMonth:'Month', labelDay:'Day', labelHour:'Hour', labelMin:'Minute', labelTime:'H：M (opt)',
     tab0:'Life\nStages', tab1:'Solar¹\nTransit', tab2:'Lunar¹\nTransit', tab1no:'Solar\nTransit', tab2no:'Lunar\nTransit', tab3:'Solar²\nTransit', tab4:'Lunar²\nTransit', tab5:'Solar³\nTransit', tab6:'Lunar³\nTransit',
-    leapDivider:'— Leap Month Set 2 —', bd2Divider:'— Second Birthday —',
-    bd2HintPrefix:'Have a third birthday besides a leap month one? ', bd2HintOpen:'Tap here → +', bd2HintClose:'Hide －',
+    leapDivider:'— Leap Month Set 2 —', bd2Divider:'— Other Birthday —',
+    bd2HintPrefix:'', bd2HintOpen:'More', bd2HintClose:'Hide', bd2Sub:'Other birthday besides leap month (optional)', labelName:'Name or nickname', namePh:'Optional', xOpen:'Show more', ageLabel:'Age',
     innateTitle:'Innate Numbers',
     nineLegendInnate:'Innate', nineLegendPath:'Path', nineLegendPrime:'Prime',
     phaseTitle:'Phase Number',
@@ -1068,7 +1158,7 @@ const T={
     soulMissingTimeNote:'(Hour or Minute not entered — the Ascension Plan may not display in full)',
     soulExceedNote:'Beyond the reference table — no precedent yet',
     pairShot:'Synastry',
-    bd3Divider:'— Third Birthday —',
+    bd3Divider:'— Other Birthday —',
     lrOpen:'Generate Life Review ›', lrBack:'Close', lrTitle:'Life Review', lrSub:'Rainbow Numerology', lrName:'Name', lrYear:'Review Year',
     lrPortrait:'Portrait', lrLandscape:'Landscape', lrPortraitSub:'18 yrs/page', lrLandscapeSub:'9 yrs/page', lrPrint:'Print / Save PDF', lrHint:'You can also use browser print',
     lrTapTip:'Tap a row to add notes, or print it blank to fill in by hand.', lrEdPrev:'‹ Prev year', lrEdNext:'Next year ›', lrEdDone:'Done', lrEdClose:'Close',
@@ -1087,10 +1177,19 @@ let _bd2FullTracked=false; // 第二組生日是否已完整並觸發過 GA4 事
 let _secondSetReason=null; // 'leap' | 'bd2' | null，記錄目前第二組畫面是被閏月自動觸發還是手動第二生日觸發
 let _soulSets=[]; // 靈魂本質要計算的生日組別（1~3組），renderPartial() 每次重算時同步更新，renderSoulSection() 讀這個
 let _soulCustomData=null; // {name,y,m,d}，靈魂本質自訂國家的建國日資料；搬到這裡宣告是因為 applyLang() 現在會在頁面載入時就被呼叫，若宣告太晚會有 TDZ 錯誤
+function updateMoreBtn(){
+  const b=document.getElementById('btnBd2Toggle');if(!b) return;
+  const nmEl=document.getElementById('inputName');const nm=nmEl?nmEl.value.trim():'';
+  // 輸入區維持文字 +／－；五大階段數的「顯示更多」才用菱形／沙漏圖示
+  if(_bd2Open){b.textContent=t('bd2HintClose')+' －';return;}
+  b.textContent=nm?`${t('bd2HintOpen')}（${nm}）+`:t('bd2HintOpen')+' +';
+}
 function toggleBd2(){
   _bd2Open=!_bd2Open;
   document.getElementById('bd2Row').classList.toggle('hidden',!_bd2Open);
-  document.getElementById('btnBd2Toggle').textContent=_bd2Open?t('bd2HintClose'):t('bd2HintOpen');
+  document.getElementById('bd2Sub').classList.toggle('hidden',!_bd2Open);
+  document.getElementById('moreName').classList.toggle('hidden',!_bd2Open);
+  updateMoreBtn();
   if(!_bd2Open){
     ['inputYear2','inputMonth2','inputDay2','inputHour2','inputMin2'].forEach(id=>{document.getElementById(id).value='';});
   }
@@ -1208,9 +1307,15 @@ function applyLang(){
   const s3d=document.getElementById('slot3DividerText');
   if(s3d) s3d.textContent=t('bd3Divider');
   const btnBd2=document.getElementById('btnBd2Toggle');
-  if(btnBd2) btnBd2.textContent=_bd2Open?t('bd2HintClose'):t('bd2HintOpen');
+  if(btnBd2) updateMoreBtn();
   const bd2Prefix=document.getElementById('bd2HintPrefix');
   if(bd2Prefix) bd2Prefix.textContent=t('bd2HintPrefix');
+  const bd2Sub=document.getElementById('bd2Sub');
+  if(bd2Sub) bd2Sub.textContent=t('bd2Sub');
+  const hb=document.getElementById('btn-bd-toggle');if(hb){const h0=document.querySelector('.bd-header');hb.textContent=(h0&&h0.dataset.hidden==='1')?t('showBd'):t('hideBd');}
+  const lbN=document.getElementById('labelName');if(lbN) lbN.textContent=t('labelName');
+  const inN=document.getElementById('inputName');if(inN) inN.placeholder=t('namePh');
+  try{renderSummaryIfReady();}catch(e){} // 頁面載入初期 _sumSets 尚未宣告時略過
   document.getElementById('recordsBtnText').textContent=t('recordsBtn');
   document.getElementById('recordsPanelTitle').textContent=t('recordsPanelTitle');
   document.getElementById('recCurrentTitle').textContent=t('recCurrentTitle');
@@ -1450,7 +1555,8 @@ function renderCalSection(el,isGreg,dateStr,y,m,d,h,mn,innate,showBtn=true,isLea
     </div></div>`;
   }).join('');
   const hdId='hd-'+(isGreg?'greg':'lun')+'-'+y+m+d;
-  const btnHtml=(isGreg&&showBtn)?`<button id="btn-bd-toggle" class="bd-toggle-btn" style="position:absolute;right:0" onclick="toggleAllBdHeaders(this)">${t('hideBd')}</button>`:''
+  if(isGreg&&showBtn){const hb=document.getElementById('btn-bd-toggle');if(hb) hb.textContent=t('hideBd');}
+  const btnHtml=(isGreg&&showBtn)?`<button id="btn-x-toggle" class="bd2-hint-btn x-toggle" style="position:absolute;right:0" onclick="toggleExtra()">${xIsOpen()?t('bd2HintClose')+ICON_COLLAPSE:t('xOpen')+ICON_EXPAND}</button>`:''
   el.innerHTML=`
   <div class="cal-title" style="display:flex;align-items:center;justify-content:center;position:relative"><span style="flex:1;text-align:center">${title}</span>${btnHtml}</div>
   <div id="${hdId}" class="num-header bd-header" style="${colStyle}">${headerCells}</div>
@@ -2210,6 +2316,7 @@ function renderPartial(){_resetFlowNav();
     lunSection.innerHTML='';
     document.getElementById('innateSection').style.display='none';
     document.getElementById('flowBlock').style.display='none';
+    _sumSets=null;renderExtras(null);
     main.classList.remove('hidden');
     initScreenshotBtn();
     return;
@@ -2221,6 +2328,7 @@ function renderPartial(){_resetFlowNav();
     lunSection.innerHTML='';
     document.getElementById('innateSection').style.display='none';
     document.getElementById('flowBlock').style.display='none';
+    _sumSets=null;renderExtras(null);
     main.classList.remove('hidden');
     initScreenshotBtn();
     return;
@@ -2312,6 +2420,7 @@ function renderPartial(){_resetFlowNav();
       clearExtraSlot(SLOT3_TARGETS);
     }
     _soulSets=soulSets;
+    _sumSets=flowSetsAll;renderExtras(flowSetsAll);
     // tab1/tab2（陽曆／陰曆流年表）是否標註上標數字，取決於合併流年表是否有多組
     if(flowSetsAll.length>1){
       setTabLabel(document.getElementById('tab1'),t('tab1'));
@@ -2332,6 +2441,63 @@ function renderPartial(){_resetFlowNav();
   }
 }
 
+
+// ══════════════════════════════════
+// 五大階段數「展開」區塊：姓名／歲次（上方）＋各組生日的位格與流年月日（各組陰曆下方）
+// 歲次沿用九年能量波動表的算法（出生那年＝1）；有填姓名時預設展開，手動按過以手動為準
+// ══════════════════════════════════
+let _sumSets=null; // 目前畫面上各組生日（renderPartial 完整時更新），供「展開」區塊重畫
+function _sumSn(s,inn,bold){
+  if(!s) return '<span class="sum-dash">–</span>';
+  const lv=calcLevel(inn,s.destiny,s.pathNums).level;const parts=s.str.split('/');
+  return `<span class="sum-sn${bold?' b':''}">${parts.slice(0,-1).map(p=>`<span class="p">${p}/</span>`).join('')}<span class="d">${parts[parts.length-1]}</span><span class="lv">${lv}</span></span>`;
+}
+function _sumEsc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let _xUser=null; // null＝沒手動按過，依「有沒有填名字」決定；true/false＝使用者手動選擇
+function xIsOpen(){
+  if(_xUser!==null) return _xUser;
+  const el=document.getElementById('inputName');
+  return !!(el&&el.value.trim());
+}
+function toggleExtra(){
+  _xUser=!xIsOpen();
+  renderSummaryIfReady();
+}
+function renderExtras(sets){
+  const now=new Date(),TY=now.getFullYear(),TM=now.getMonth()+1,TD=now.getDate();
+  const head=document.getElementById('xHead');
+  [1,2,3].forEach(k=>{const el=document.getElementById('xFlow'+k);if(el)el.classList.add('hidden');});
+  const xb=document.getElementById('btn-x-toggle');if(xb) xb.innerHTML=xIsOpen()?t('bd2HintClose')+ICON_COLLAPSE:t('xOpen')+ICON_EXPAND;
+  if(!xIsOpen()||!sets){head.classList.add('hidden');return;}
+  const nm=(document.getElementById('inputName').value||'').trim();
+  const ageOf=e=>{const gp=(TM>e.gregM)||(TM===e.gregM&&TD>=e.gregD);return (gp?TY:TY-1)-e.gregY+1;};
+  // 第二行：護照名、別名＋各自的英文姓名數（同下方英文姓名數區的主數字）
+  const enNames=[];
+  const pp=[document.getElementById('wcGiven').value.trim(),document.getElementById('wcSurname').value.trim()].filter(Boolean).join(' ');
+  if(pp) enNames.push(pp);
+  wcAliasRows().forEach(r=>{const a=wcAliasValue(r);if(a.given) enNames.push([a.given,a.surname].filter(Boolean).join(' '));});
+  const enHtml=enNames.map(n=>{const c=wcCalcName(n,wcAcademy);if(!c.words.length) return '';
+    return `<span class="en-item">${_sumEsc(n.toUpperCase())} <span class="sum-sn">${c.chain.length>1?`<span class="p">${c.chain.slice(0,-1).join('/')}/</span>`:''}<span class="d">${c.chain[c.chain.length-1]}</span></span></span>`;}).filter(Boolean).join('');
+  head.innerHTML=`<div class="l1">${nm?`<span class="nm">${_sumEsc(nm)}</span>`:''}<span class="age">${t('ageLabel')} ${ageOf(sets[0])}</span></div>${enHtml?`<div class="l2">${enHtml}</div>`:''}`;
+  head.classList.remove('hidden');
+  sets.forEach((e,i)=>{
+    const el=document.getElementById('xFlow'+(i+1));if(!el) return;
+    const f=calcFlowData(e.gregY,e.gregM,e.gregD,e.lunY,e.lunM,e.lunD,TY,TM,TD);
+    const gPh=((f.gFY-e.gregY+1)%9+9)%9||9, lPh=((f.lFY-e.lunY+1)%9+9)%9||9;
+    const ms=a=>makeStage(sumArr(a));
+    const gFY=ms([...digs(f.gFY),...digs(e.gregM),...digs(e.gregD)]), lFY=ms([...digs(f.lFY),...digs(e.lunM),...digs(e.lunD)]);
+    const gFM=ms([...digs(e.gregY),...digs(f.gFM),...digs(e.gregD)]), lFM=ms([...digs(e.lunY),...digs(f.lFM),...digs(e.lunD)]);
+    const ef=flowEffDate(e.h,e.mn);const rtL=solarToLunar(ef.y,ef.m,ef.d);
+    const gFD=ms([...digs(e.gregY),...digs(e.gregM),...digs(ef.d)]), lFD=ms([...digs(e.lunY),...digs(e.lunM),...digs(rtL?rtL.day:ef.d)]);
+    const sv=(sg,v)=>`<span class="sum-sg">${sg}</span>${v}`;
+    el.innerHTML=(i>0?`<div class="age2">${t('ageLabel')} ${ageOf(e)}</div>`:'')+`
+      <div class="h">${t('phaseTitle')}</div><div class="h">${t('flowYear')}</div><div class="h">${t('flowMonth')}</div><div class="h">${t('flowDay')}</div>
+      <div class="ph">${sv('+',gPh)}</div><div class="v">${sv('+',_sumSn(gFY,f.gInnate))}</div><div class="v">${sv('+',_sumSn(gFM,f.gInnate))}</div><div class="v">${sv('+',_sumSn(gFD,f.gInnate))}</div>
+      <div class="ph">${sv('-',lPh)}</div><div class="v">${sv('-',_sumSn(lFY,f.lInnate))}</div><div class="v">${sv('-',_sumSn(lFM,f.lInnate))}</div><div class="v">${sv('-',_sumSn(lFD,f.lInnate))}</div>`;
+    el.classList.remove('hidden');
+  });
+}
+function renderSummaryIfReady(){renderExtras(_sumSets);}
 function calculate(silent=false){
   const sy=parseInt(document.getElementById('inputYear').value)||0;
   const sm=parseInt(document.getElementById('inputMonth').value)||0;
@@ -2519,6 +2685,7 @@ function wcAliasValue(row){
   return{given:row.querySelector('.wc-alias-given').value.trim(),surname:row.querySelector('.wc-alias-sur').value.trim()};
 }
 function renderWorkCode(){
+  setTimeout(renderSummaryIfReady,0);
   const surname=document.getElementById('wcSurname').value.trim();
   const given=document.getElementById('wcGiven').value.trim();
   const passport=[given,surname].filter(Boolean).join(' '); // 護照名＝名＋姓（英文慣用順序；順序不影響數字）
@@ -2704,9 +2871,11 @@ function renderRecCurrentDate(){
 }
 
 function openRecordsPanel(){
-  // 在生命回顧表畫面且已填名字時，帶入生命回顧表的名字（兩邊同步）；否則有輸入護照名時，預先帶入當卡片標題（可再修改）
+  // 卡片標題預設：輸入區「姓名或暱稱」→ 生命回顧表畫面的名字 → 英文姓名數的護照名（大寫），都可再修改
   const _lrNm=document.body.classList.contains('lr-open')?document.getElementById('lrName').value.trim():'';
-  if(_lrNm) document.getElementById('recNameInput').value=_lrNm;
+  const _inNm=document.getElementById('inputName').value.trim();
+  if(_inNm) document.getElementById('recNameInput').value=_inNm;
+  else if(_lrNm) document.getElementById('recNameInput').value=_lrNm;
   else document.getElementById('recNameInput').value=[document.getElementById('wcGiven').value.trim(),document.getElementById('wcSurname').value.trim()].filter(Boolean).join(' ').toUpperCase();
   document.getElementById('recSearchInput').value='';
   _recSearchQuery='';
@@ -2800,19 +2969,26 @@ function loadRecord(id){
     document.getElementById('inputMin2').value=r.minute2!==null?p2(r.minute2):'';
     _bd2Open=true;
     document.getElementById('bd2Row').classList.remove('hidden');
-    document.getElementById('btnBd2Toggle').textContent=t('bd2HintClose');
+    document.getElementById('bd2Sub').classList.remove('hidden');
+    document.getElementById('moreName').classList.remove('hidden');
+    updateMoreBtn();
   } else {
     // 清空並收起第二組欄位，避免殘留上一筆紀錄的第二生日
     ['inputYear2','inputMonth2','inputDay2','inputHour2','inputMin2'].forEach(fid=>{document.getElementById(fid).value='';});
     _bd2Open=false;
     document.getElementById('bd2Row').classList.add('hidden');
-    document.getElementById('btnBd2Toggle').textContent=t('bd2HintOpen');
+    document.getElementById('bd2Sub').classList.add('hidden');
+    document.getElementById('moreName').classList.add('hidden');
+    updateMoreBtn();
   }
   _pairSel=[]; // 載入紀錄等於切換到新生日，清空合盤勾選
   _lrRecId=id; // 生命回顧表的填寫內容之後自動存進這筆紀錄
   loadWorkCode(r.workCode||null); // 沒存名字的紀錄會清空工作密碼欄位，避免殘留上一位的名字
   // 生命回顧表的名字欄帶入紀錄姓名（未命名的紀錄留空）
   { const ln=document.getElementById('lrName'); if(ln) ln.value=(r.name&&r.name!==t('recUnnamed'))?r.name:''; }
+  document.getElementById('inputName').value=(r.name&&r.name!==t('recUnnamed'))?r.name:'';
+  _xUser=null;
+  updateMoreBtn();
   closeRecordsPanel();
   calculate();
 }
