@@ -448,7 +448,12 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .nl-headwrap{display:flex;gap:12px;justify-content:center;margin-top:16px}
 .nl-headwrap .innate-nums{margin-bottom:0!important}
 .nl-headwrap+.nine-grid-wrap{margin-top:10px}
-.nl-legend-mid .nine-legend-inner{margin-top:10px;margin-bottom:0}
+/* 圖例放在兩個九宮格的 0 之間：橫排、圖示在字上方、底部切齊 0 格子的底線（兩邊九宮格等寬對稱，正中間就是兩個 0 的中點） */
+.nine-grid-wrap{position:relative}
+.nl-legend-in0{position:absolute;left:50%;bottom:0;transform:translateX(-50%);pointer-events:none}
+.nl-legend-in0 .nine-legend-inner{display:flex;gap:6px;align-items:flex-end;margin:0;font-size:8px;line-height:1;letter-spacing:.03em}
+.nl-legend-in0 .nine-legend-item{flex-direction:column;align-items:center;gap:6px}
+.nl-legend-in0 .nine-legend-item svg{width:7px;height:7px}
 .nl-chipswrap{display:flex;gap:12px;justify-content:center}
 
 .nine-gw{position:relative}
@@ -459,15 +464,26 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .nl-chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .nl-chip{-webkit-appearance:none;appearance:none;font-family:'MPLUS1Code',monospace;font-size:11px;min-width:34px;padding:3px 6px;border-radius:12px;border:1px solid var(--l-cccccc,#ccc);background:var(--b-ffffff,#fff);color:var(--t-555555,#555);cursor:pointer;line-height:1.3}
 .nl-chip.via{border-style:dashed}
-.nl-chip.none{color:var(--t-bbbbbb,#bbb);border-color:var(--l-e0e0e0,#e0e0e0);border-style:dashed}
+.nl-chip.none{color:var(--t-bbbbbb,#bbb);border-color:var(--l-e0e0e0,#e0e0e0);border-style:dashed;text-decoration:line-through}
+.nl-chip.none.on{text-decoration:line-through}
 .nl-chip.on{border-color:#d4a017;background:var(--b-fdf3d6,#fdf3d6);color:var(--t-1a1a1a,#1a1a1a);border-style:solid}
 .nl-more{-webkit-appearance:none;appearance:none;background:none;border:0;padding:2px 4px;font-family:inherit;font-size:11px;color:var(--t-888888,#888);cursor:pointer}
 .nl-sup{font-size:11px;color:var(--t-555555,#555)}
 .nl-sup b{font-family:'MPLUS1Code',monospace}
-.nl-detail{margin-top:10px;padding:10px 0 2px;text-align:center}
-.nl-detail .nl-hint{min-height:1.6em}
+.nl-detail{margin-top:0;padding:10px 0 2px;text-align:center}
+.nl-detail .nl-hint{min-height:3.2em}
+.nl-tb{display:inline-grid;vertical-align:top;grid-auto-flow:column;grid-template-rows:19.2px 19.2px;align-items:center;column-gap:5px;line-height:1.6;text-align:center}
+.nl-tb-lb{color:var(--t-888888,#888);font-size:11px;text-align:right;white-space:nowrap}
+.nl-tb-d{font-family:'MPLUS1Code',monospace;white-space:nowrap}
+.nl-tb-miss{font-weight:700}
+.nl-tb-no{color:var(--t-bbbbbb,#bbb)}
+.nl-mo-pre{margin-right:.4em}
+.nl-mo-post{margin-left:.4em}
+.nl-tb-post{text-align:left}
+.nl-tb-sep{grid-row:1 / span 2;align-self:stretch;width:1px;margin:3px 0;background:var(--l-e0e0e0,#e0e0e0)}
 .nl-d-head{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nl-d-head.nl-d-empty{color:var(--t-bbbbbb,#bbb);font-size:12px;line-height:1.6em}
+.nl-d-head.nl-d-empty{color:var(--t-bbbbbb,#bbb);font-size:12px}
+.nl-d-head{height:20px;line-height:20px}
 .nl-desc{text-align:center;margin-top:10px}
 .nl-desc:empty{display:none}
 .nl-detail:empty{display:none}
@@ -475,6 +491,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .nl-d-side{font-size:11px;color:var(--t-888888,#888);margin-right:6px}
 .nl-d-num{font-family:'MPLUS1Code',monospace;font-weight:700;margin-right:8px}
 .nl-badge{font-size:10px;color:#8a6508;background:#fbf3dc;border-radius:8px;padding:1px 6px;white-space:nowrap}
+.nl-badge-none{color:var(--t-888888,#888);background:var(--b-f2f2f2,#f2f2f2)}
 .nl-hint{margin-top:5px;font-size:12px;color:#2f6fae;line-height:1.6}
 .nl-row{margin-top:5px;font-size:12px;color:var(--t-555555,#555);line-height:1.6}
 .nl-row b{color:var(--t-1a1a1a,#1a1a1a);font-weight:500;margin-right:4px}
@@ -804,7 +821,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261215v3';
+  window.APP_VERSION='20261215v4';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -1129,6 +1146,7 @@ const T={
     phaseNavNext:'後一年',
     errDate:'請輸入正確的陽曆生日', errLunar:'陰曆換算失敗，請確認年份範圍',
     greg:'陽曆', lun:'陰曆', leap:'閏',
+    nlBase:'已有連線', nlNoneYet:'（無）', nlOther:'其他連線（{n}）▸', nlHide:'收起其他連線 ▴', nlVia:'可跳脫補成', nlNone:'無法連成', nlTap:'點下方連線，在九宮格上查看', nlMissLb:'沒有', nlSupLb:'有多的', nlSupPost:'可支援。', nlNoSup:'無', nlMadeOfPre:'由', nlMadeOfPost:'組成', nlSrcI:'先天數', nlSrcP:'後天數', nlSrcD:'主命數', nlSrcPD:'後天/主命數', nlCompJoin:'、', nlCompItem:'{s} {d}', nlFull:'先天完整', nlHi:'高階', nlLo:'低階', nlTbd:'待補', nlNote:'內容依講義整理；「待補」為講義沒有寫到',
     flowYear:'流年', flowMonth:'流月', flowDay:'流日',
     flowTableSuffix:'九年能量波動表',
     appVersion:'版本', coffee:'☕ 請我喝杯咖啡', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'樹根樹洞',
@@ -1196,6 +1214,7 @@ const T={
     phaseNavNext:'Next',
     errDate:'Please enter a valid birthday', errLunar:'Lunar conversion failed, please check the date',
     greg:'Solar', lun:'Lunar', leap:'Leap',
+    nlBase:'Complete', nlNoneYet:'(None)', nlOther:'Other Lines ({n}) ▸', nlHide:'Hide Other Lines ▴', nlVia:'Completable by Support', nlNone:'Cannot Be Completed', nlTap:'Tap a line below to see it on the grid', nlMissLb:'Missing', nlSupLb:'Extra', nlSupPost:'can help.', nlNoSup:'None', nlMadeOfPre:'Made of', nlMadeOfPost:'', nlSrcI:'Innate', nlSrcP:'Path', nlSrcD:'Prime', nlSrcPD:'Path/Prime', nlCompJoin:', ', nlCompItem:'{d} ({s})', nlFull:'All Innate', nlHi:'High', nlLo:'Low', nlTbd:'To Be Added', nlNote:'Based on course handouts. "To Be Added" means the handouts don\'t cover it yet.',
     flowYear:'Yearly\nTransit', flowMonth:'Monthly\nTransit', flowDay:'Daily\nTransit',
     flowTableSuffix:'9-Year Energy Rhythm',
     appVersion:'Version', coffee:'🧋 Buy Me a Bubble Tea', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'The Roots Hollow',
@@ -1711,8 +1730,8 @@ function renderNineGrids(gInnate,lInnate,gPathNums,lPathNums,gDestNums,lDestNums
       <div class="nine-grid-side">
         <div class="nine-grid-collapsible" data-nl-grid="L">${makeGrid(lInnate,lPathNums,lDestNums)}</div>
       </div>
+      <div class="nine-grid-collapsible nine-grid-legend nl-legend-in0"><div class="nine-legend-inner"><span class="nine-legend-item">${SHAPE_CIRCLE}${t('nineLegendInnate')}</span><span class="nine-legend-item">${SHAPE_TRIANGLE}${t('nineLegendPath')}</span><span class="nine-legend-item">${SHAPE_SQUARE}${t('nineLegendPrime')}</span></div></div>
     </div>
-    <div class="nine-grid-collapsible nine-grid-legend nl-legend-mid"><div class="nine-legend-inner"><span class="nine-legend-item">${SHAPE_CIRCLE}${t('nineLegendInnate')}</span><span class="nine-legend-item">${SHAPE_TRIANGLE}${t('nineLegendPath')}</span><span class="nine-legend-item">${SHAPE_SQUARE}${t('nineLegendPrime')}</span></div></div>
     <div class="nine-grid-collapsible nine-lines-collapsible"><div class="nl-detail"></div></div>
     <div class="nl-chipswrap">
       <div class="nine-grid-side">
@@ -1758,30 +1777,30 @@ function renderNineGrids(gInnate,lInnate,gPathNums,lPathNums,gDestNums,lDestNums
 const NL_SHOW_DESC=!!window.__isNative;
 const NL_POS={1:[0,0],2:[0,1],3:[0,2],4:[1,0],5:[1,1],6:[1,2],7:[2,0],8:[2,1],9:[2,2],0:[1,3]};
 const NL_LINES=[
-  {k:'123',g:'藝術線',l:'任性線',
+  {k:'123',ge:'Artistry Line',le:'Wayward Line',g:'藝術線',l:'任性線',
    gb:'',gh:'表達、傾聽、整合俱全，有獨特的品味與風格',gl:'',
    lb:'',lh:'愛在流動時，能藝術地表達情感',ll:'愛卡住時，任性的表達會摧毀感情'},
-  {k:'456',g:'組織線',l:'完美主義線',
+  {k:'456',ge:'Organizer Line',le:'Perfectionist Line',g:'組織線',l:'完美主義線',
    gb:'',gh:'能建構團隊、帶來改革，並修補療癒關係',gl:'',
    lb:'',lh:'體貼的伴侶、熱情的情人、溫暖優雅的愛人',ll:''},
-  {k:'789',g:'貴人線',l:'權利線',
+  {k:'789',ge:'Benefactor Line',le:'Power Line',g:'貴人線',l:'權利線',
    gb:'',gh:'學習知識、教學相長，遇到貴人，最後得到智慧',gl:'抱怨（7 的低階）；自覺窮困、無能（8 的低階）',
    lb:'',lh:'彼此快樂幸福，不需要用權利操控對方',ll:'認為有權約束對方、用金錢掌控，從男神女神降成男人女人，甚至男鬼女鬼'},
-  {k:'147',g:'物質線',l:'貪愛線',
+  {k:'147',ge:'Material Line',le:'Craving Line',g:'物質線',l:'貪愛線',
    gb:'我要、我需要、一時衝動一定要；能量越強，佔有慾越強',gh:'',gl:'',
    lb:'',lh:'因愛而創造家園，形成「愛→創造→幸福」的循環',ll:'感受不到愛、沒有安全感時，轉為貪財與各種佔有慾'},
-  {k:'258',g:'感情線',l:'饒舌線',
+  {k:'258',ge:'Affection Line',le:'Chatter Line',g:'感情線',l:'饒舌線',
    gb:'單向經營：想親近、用心、願意投資（例如送禮）；也可用來經營貴人、師長',gh:'',gl:'',
    lb:'交往後的雙向互動',lh:'熱戀期濃情蜜意、無話不談',ll:'進入黑暗期的拌嘴、吵架、苦水倒不完'},
-  {k:'369',g:'智慧線',l:'夢想線',
+  {k:'369',ge:'Wisdom Line',le:'Dream Line',g:'智慧線',l:'夢想線',
    gb:'',gh:'個人、關係與靈性的智慧都齊全，充滿創意與圓滿',gl:'',
    lb:'',lh:'純真的愛，夢想成真',ll:'過度期待、不切實際的空想，夢想幻滅'},
-  {k:'159',hi:'事業線',lo:'工作狂線',h:'有目標、有熱情、有理想，一心投入並成就他人',o:'太過投入，只做自己要做的事，忽略健康、家庭與感情',gc:'表現在事業上',lc:'表現在感情上：對認定的人充滿執著，願意在關係中成就對方'},
-  {k:'357',hi:'人際關係線',lo:'爭寵線',h:'會溝通、有心主動、帶來輕鬆幸福的氣氛',o:'過度重視人際，到處想得到關注和寵愛，言行不一',gc:'一開始、頭腦的想法',lc:'一段時間後、實際的行動'},
-  {k:'24',hi:'靈巧線',lo:'詭詐線',h:'知道何時說真話、何時說假話，做法對大家有利',o:'為了自私的目的說謊',gc:'一開始、頭腦的想法',lc:'表現在感情上：知道伴侶要什麼，不用開口就給予'},
-  {k:'26',hi:'公平待人線',lo:'利用他人線',h:'有同理心、公平正義、能解決問題，避免衝突',o:'有私心只保護自己，或假裝關心讓對方愧疚來操控',gc:'一開始、頭腦的想法',lc:'一段時間後、實際的行動'},
-  {k:'48',hi:'工作模範線',lo:'內心不安線',h:'努力勤奮、執行力強、穩定有效率',o:'焦慮不安、勞碌執著，太在乎成功與金錢',gc:'一開始、頭腦的想法',lc:'一段時間後、實際的行動'},
-  {k:'68',hi:'親切誠實線',lo:'隱藏感受線',h:'誠實親切、樂於助人',o:'虛偽，壓抑自己的感受去討好他人',gc:'一開始、頭腦的想法',lc:'一段時間後、實際的行動'}
+  {k:'159',hie:'Career',loe:'Workaholic Line',hi:'事業線',lo:'工作狂線',h:'有目標、有熱情、有理想，一心投入並成就他人',o:'太過投入，只做自己要做的事，忽略健康、家庭與感情',gc:'表現在事業上',lc:'表現在感情上：對認定的人充滿執著，願意在關係中成就對方'},
+  {k:'357',hie:'Social',loe:'Attention-Seeking Line',hi:'人際關係線',lo:'爭寵線',h:'會溝通、有心主動、帶來輕鬆幸福的氣氛',o:'過度重視人際，到處想得到關注和寵愛，言行不一',gc:'一開始、頭腦的想法',lc:'一段時間後、實際的行動'},
+  {k:'24',hie:'Tact',loe:'Deceit Line',hi:'靈巧線',lo:'詭詐線',h:'知道何時說真話、何時說假話，做法對大家有利',o:'為了自私的目的說謊',gc:'一開始、頭腦的想法',lc:'表現在感情上：知道伴侶要什麼，不用開口就給予'},
+  {k:'26',hie:'Fairness',loe:'Manipulation Line',hi:'公平待人線',lo:'利用他人線',h:'有同理心、公平正義、能解決問題，避免衝突',o:'有私心只保護自己，或假裝關心讓對方愧疚來操控',gc:'一開始、頭腦的想法',lc:'一段時間後、實際的行動'},
+  {k:'48',hie:'Role Model',loe:'Anxiety Line',hi:'工作模範線',lo:'內心不安線',h:'努力勤奮、執行力強、穩定有效率',o:'焦慮不安、勞碌執著，太在乎成功與金錢',gc:'一開始、頭腦的想法',lc:'一段時間後、實際的行動'},
+  {k:'68',hie:'Sincerity',loe:'Guarded Line',hi:'親切誠實線',lo:'隱藏感受線',h:'誠實親切、樂於助人',o:'虛偽，壓抑自己的感受去討好他人',gc:'一開始、頭腦的想法',lc:'一段時間後、實際的行動'}
 ];
 function nlReach(s,d){
   if(s===d) return false;
@@ -1790,23 +1809,47 @@ function nlReach(s,d){
   return a[0]===b[0]||a[1]===b[1]||Math.abs(a[0]-b[0])===Math.abs(a[1]-b[1]);
 }
 function nlCompute(src){
-  const cnt={},inn={};
-  for(let d=0;d<10;d++){cnt[d]=0;inn[d]=0;}
+  const cnt={},inn={},pth={},dst={};
+  for(let d=0;d<10;d++){cnt[d]=0;inn[d]=0;pth[d]=0;dst[d]=0;}
   src.innate.forEach(n=>{cnt[n]++;inn[n]++;});
-  (src.path||[]).forEach(n=>cnt[n]++);
-  (src.dest||[]).forEach(n=>cnt[n]++);
+  (src.path||[]).forEach(n=>{cnt[n]++;pth[n]++;});
+  (src.dest||[]).forEach(n=>{cnt[n]++;dst[n]++;});
   const sup=d=>[1,2,3,4,5,6,7,8,9,0].filter(s=>cnt[s]>=2&&nlReach(s,d));
   const status={};
   NL_LINES.forEach(L=>{
     const ds=L.k.split('').map(Number);
     const miss=ds.filter(d=>cnt[d]===0);
-    if(!miss.length) status[L.k]={kind:'base',full:ds.every(d=>inn[d]>0),miss:[]};
+    // comp：每個數字的來源，有先天就只算先天（I）；沒有先天才看後天（P）、主命（D），兩者都有＝PD
+    if(!miss.length) status[L.k]={kind:'base',full:ds.every(d=>inn[d]>0),miss:[],comp:ds.map(d=>({d,s:inn[d]?'I':(pth[d]&&dst[d]?'PD':pth[d]?'P':'D')}))};
     else status[L.k]={kind:miss.every(d=>sup(d).length)?'via':'none',miss,sups:miss.map(d=>({d,s:sup(d)}))};
   });
   const supporters=[1,2,3,4,5,6,7,8,9,0].filter(d=>cnt[d]>=2).map(d=>cnt[d]>2?d+'（'+cnt[d]+'圈）':String(d));
   return{cnt,status,supporters};
 }
-function nlName(L,side){return L.g?(side==='G'?L.g:L.l):L.hi+'／'+L.lo;}
+function nlName(L,side){
+  // 英文高低階：前面省略 Line，只在最後寫一次（Career / Workaholic Line），320px 才放得下
+  if(lang==='en') return L.g?(side==='G'?L.ge:L.le):L.hie+' / '+L.loe;
+  return L.g?(side==='G'?L.g:L.l):L.hi+'／'+L.lo;
+}
+// 補成提示做成兩列表格：第一列＝沒有的數字，第二列＝有多的哪些數字可支援；每組一欄，組與組之間一條淡灰直線，固定兩行
+// 支援者相同的缺數合併成一欄（缺 1、9 都由 5 支援 → 一欄「1 9／5」）；一條線最多缺 3 個 → 最多 3 欄
+// 最長情況（3 欄、支援者 5／4／4 個）320px 寬實測：中文 252px、英文 274px，名稱區寬 280px
+// 已有連線但不是先天完整：「由 先天數 3、主命數 5、先天數 7 組成」／英文「Made of 3 (Innate), 5 (Prime), 7 (Innate)」，數字照連線順序；提示區兩行高，太長可折行
+function nlCompText(comp){
+  // 前後用固定 margin，不用空白字元：半形空白接在數字後面跟接在中文字後面，看起來寬度不一樣
+  const pre=t('nlMadeOfPre'),post=t('nlMadeOfPost');
+  return '<span class="nl-mo-pre">'+pre+'</span>'+comp.map(c=>t('nlCompItem').replace('{s}',t('nlSrc'+c.s)).replace('{d}',c.d)).join(t('nlCompJoin'))+(post?'<span class="nl-mo-post">'+post+'</span>':'');
+}
+function nlHintText(sups){
+  const groups=[];
+  sups.forEach(x=>{const key=x.s.join(',');const g=groups.find(g=>g.key===key);if(g)g.ds.push(x.d);else groups.push({key,ds:[x.d],s:x.s});});
+  // 讀起來是一句話：「沒有 X，有多的 Y 可支援。」／「Missing X, Extra Y can help.」（表格裡逗點會飄，只留句號）
+  let h='<div class="nl-tb"><span class="nl-tb-lb">'+t('nlMissLb')+'</span><span class="nl-tb-lb">'+t('nlSupLb')+'</span>';
+  groups.forEach((g,i)=>{h+=(i?'<span class="nl-tb-sep"></span>':'')+'<span class="nl-tb-d nl-tb-miss">'+g.ds.join(' ')+'</span><span class="nl-tb-d'+(g.s.length?'':' nl-tb-no')+'">'+(g.s.length?g.s.join(' '):t('nlNoSup'))+'</span>';});
+  const post=t('nlSupPost');
+  if(post) h+='<span></span><span class="nl-tb-lb nl-tb-post">'+post+'</span>';
+  return h+'</div>';
+}
 function nlInit(el,src){
   el.setAttribute('data-nl-root','');
   el._nl={G:nlCompute(src.G),L:nlCompute(src.L),sel:null,more:{G:false,L:false}};
@@ -1823,11 +1866,11 @@ function nlRender(el){
     const none=NL_LINES.filter(L=>d.status[L.k].kind==='none');
     const selOther=st.sel&&st.sel.side===side&&d.status[st.sel.k].kind!=='base';
     const open=st.more[side]||selOther;
-    let h='<div class="nl-glabel">已有連線</div><div class="nl-chips">'+(base.length?base.map(chip).join(''):'<span class="nl-glabel">（無）</span>')+'</div>';
-    h+='<button type="button" class="nl-more" onclick="nlMore(this,\''+side+'\')">'+(open?'收起其他連線 ▴':'其他連線（'+(via.length+none.length)+'）▸')+'</button>';
+    let h='<div class="nl-glabel">'+t('nlBase')+'</div><div class="nl-chips">'+(base.length?base.map(chip).join(''):'<span class="nl-glabel">'+t('nlNoneYet')+'</span>')+'</div>';
+    h+='<button type="button" class="nl-more" onclick="nlMore(this,\''+side+'\')">'+(open?t('nlHide'):t('nlOther').replace('{n}',via.length+none.length))+'</button>';
     if(open){
-      if(via.length) h+='<div class="nl-glabel">可跳脫補成</div><div class="nl-chips">'+via.map(chip).join('')+'</div>';
-      if(none.length) h+='<div class="nl-glabel">無法連成</div><div class="nl-chips">'+none.map(chip).join('')+'</div>';
+      // 不分組、不寫組名：可補成（虛線框）在前、無法連成（淡灰＋刪除線）在後，排成同一組
+      h+='<div class="nl-chips nl-chips-other">'+via.concat(none).map(chip).join('')+'</div>';
     }
     box.innerHTML=h;
   });
@@ -1835,23 +1878,25 @@ function nlRender(el){
   const det=el.querySelector('.nl-detail'), desc=el.querySelector('.nl-desc');
   if(!det) return;
   if(desc) desc.innerHTML='';
-  if(!st.sel){det.innerHTML='<div class="nl-d-head nl-d-empty">點下方連線，在九宮格上查看</div><div class="nl-hint">&nbsp;</div>';return;}
+  if(!st.sel){det.innerHTML='<div class="nl-d-head nl-d-empty">'+t('nlTap')+'</div><div class="nl-hint">&nbsp;</div>';return;}
   const side=st.sel.side,L=NL_LINES.find(x=>x.k===st.sel.k),s=st[side].status[L.k];
   const sideLabel=side==='G'?t('greg')+'(+)':t('lun')+'(-)';
-  // 固定兩行：第一行＝哪一邊＋號碼＋名稱；第二行＝補成提示／先天完整／空白
+  // 名稱一行＋提示區固定兩行高：名稱＝哪一邊＋號碼＋名稱；提示區＝補成表格（缺少／可由多的）／先天完整／空白
   let h='<div class="nl-d-head"><span class="nl-d-side">'+sideLabel+'</span><span class="nl-d-num">'+L.k+'</span>'+nlName(L,side)+'</div>';
-  if(s.kind!=='base') h+='<div class="nl-hint">'+s.sups.map(x=>'缺 '+x.d+'：'+(x.s.length?'可由 '+x.s.join('、')+' 支援':'沒有可支援的數字')).join('；')+'</div>';
-  else h+='<div class="nl-hint">'+(s.full?'<span class="nl-badge">先天完整</span>':'&nbsp;')+'</div>';
+  // 無法連成：跟「先天完整」一樣只放一個標籤（灰色「無法連成」），不列缺的數字／支援者；可跳脫補成才列出表格
+  if(s.kind==='none') h+='<div class="nl-hint"><span class="nl-badge nl-badge-none">'+t('nlNone')+'</span></div>';
+  else if(s.kind!=='base') h+='<div class="nl-hint">'+nlHintText(s.sups)+'</div>';
+  else h+='<div class="nl-hint">'+(s.full?'<span class="nl-badge">'+t('nlFull')+'</span>':nlCompText(s.comp))+'</div>';
   det.innerHTML=h;
   // 描述（App 版）放在連線按鈕下方，不影響按鈕位置
   if(NL_SHOW_DESC&&desc){
-    const TBD='<span class="nl-tbd">待補</span>';
+    const TBD='<span class="nl-tbd">'+t('nlTbd')+'</span>';
     const base=L.g?(side==='G'?L.gb:L.lb):(side==='G'?L.gc:L.lc);
     const hi=L.g?(side==='G'?L.gh:L.lh):L.h, lo=L.g?(side==='G'?L.gl:L.ll):L.o;
     let d='';
     if(base) d+='<div class="nl-row">'+base+'</div>';
-    d+='<div class="nl-row"><b>高階</b>'+(hi||TBD)+'</div><div class="nl-row"><b>低階</b>'+(lo||TBD)+'</div>';
-    d+='<div class="nl-note">內容依講義整理；「待補」為講義沒有寫到</div>';
+    d+='<div class="nl-row"><b>'+t('nlHi')+'</b>'+(hi||TBD)+'</div><div class="nl-row"><b>'+t('nlLo')+'</b>'+(lo||TBD)+'</div>';
+    d+='<div class="nl-note">'+t('nlNote')+'</div>';
     desc.innerHTML=d;
   }
 }
