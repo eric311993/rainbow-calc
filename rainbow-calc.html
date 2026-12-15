@@ -601,6 +601,9 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rhythm-slot{min-height:38px;display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;width:100%}
 .rhythm-slot-top{justify-content:flex-end;margin-bottom:6px}
 .rhythm-slot-bottom{justify-content:flex-start;margin-top:6px}
+/* 兩人同一天生日（切換點合併）：上方那人靠左（同原本），下方那人靠右 */
+.rhythm-seg-same .rhythm-slot-bottom{align-items:flex-end}
+.rhythm-seg-same .rhythm-slot-bottom>div{text-align:right}
 .rhythm-date{font-size:10px;color:var(--t-333333,#333);font-family:'MPLUS1Code',monospace;text-align:left;line-height:1.3;white-space:nowrap}
 .rhythm-name{font-size:9px;color:var(--t-999999,#999);font-family:'MPLUS1Code',monospace;text-align:left;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rhythm-flow{font-size:9px;color:var(--t-bbbbbb,#bbb);font-family:'MPLUS1Code',monospace;text-align:left;line-height:1.3;white-space:nowrap}
@@ -774,7 +777,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261214v5';
+  window.APP_VERSION='20261214v6';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -3495,7 +3498,7 @@ function renderRhythmSet(bpL,bpR,nameL,nameR,startYear){
     const rLabel=pos=>rhythmLabel(dateStr,nameR,fR.gF.str,fR.lF.str,pos);
     const topLabel=topWho==='L'?(showL?lLabel('top'):''):(showR?rLabel('top'):'');
     const bottomLabel=topWho==='L'?(showR?rLabel('bottom'):''):(showL?lLabel('bottom'):'');
-    return `<div class="rhythm-seg">
+    return `<div class="rhythm-seg${who==='LR'?' rhythm-seg-same':''}">
       <div class="rhythm-slot rhythm-slot-top">${topLabel}</div>
       ${relNumMatrix(fL.gF.destiny,fR.gF.destiny,fL.lF.destiny,fR.lF.destiny,'','')}
       <div class="rhythm-slot rhythm-slot-bottom">${bottomLabel}</div>
