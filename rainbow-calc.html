@@ -411,6 +411,12 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .legend-item{display:flex;align-items:center;gap:4px}
 .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
 /* 隱藏生日按鈕 */
+/* 清空欄位：輸入區右下角（收起時在主生日「分」下方，展開時在其他生日「分」下方）；一直顯示，欄位都空時變淡 */
+.more-clear-row{text-align:right;margin:4px 0 0}  /* 緊貼在「分」格子下方（展開時在其他生日的「分」下方） */
+.bd2-row.hidden+.more-clear-row{margin-top:-6px}  /* 收起時主生日那列下方的外距較大，抵掉讓兩種狀態都距「分」格 4px */
+.more-clear-btn{line-height:18px}
+.more-clear-btn{border:none;background:none;padding:0 4px;font-family:inherit;font-size:12px;color:var(--t-999999,#999);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.more-clear-btn:disabled{opacity:.45;cursor:default}
 .bd-toggle-btn{padding:4px 14px;border-radius:14px;border:1px solid var(--l-bbbbbb,#bbb);background:var(--b-ffffff,#fff);font-size:12px;color:var(--t-888888,#888);cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;line-height:1.6}
 /* 儲存到紀錄（計算頁快捷鍵）：未存＝淡金框；目前生日已在紀錄裡＝一般灰框，點了開紀錄面板 */
 .rec-quick-btn{border-color:var(--l-e8c97a,#e8c97a);background:var(--b-fffdf6,#fffdf6);color:var(--t-555555,#555);white-space:nowrap}
@@ -734,8 +740,8 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .wc-sub{font-size:12px;color:var(--t-666666,#666);font-family:'MPLUS1Code',monospace;text-align:center;line-height:1.6}
 .wc-sub b{color:var(--t-1a1a1a,#1a1a1a);font-weight:500}
 .wc-alt{font-size:11px;color:var(--t-aaaaaa,#aaa);font-family:'MPLUS1Code',monospace;text-align:center;margin-top:4px}
-/* 日夜切換：頁面最底部左下角兩顆小鈕（右側會被紀錄面板擋到） ☀ ☾。亮＝固定那個模式，都不亮＝跟著手機 */
-.theme-pair{position:absolute;left:16px;bottom:25px;display:flex;gap:1px;padding:1px;border:1px solid var(--l-dddddd,#ddd);border-radius:8px}
+/* 日夜切換：頁面最底部右下角兩顆小鈕 ☀ ☾（2026.12.15 由左下改右下；紀錄面板打開時會蓋住，Eric 確認可以）。亮＝固定那個模式，都不亮＝跟著手機 */
+.theme-pair{position:absolute;right:16px;bottom:25px;display:flex;gap:1px;padding:1px;border:1px solid var(--l-dddddd,#ddd);border-radius:8px}
 .theme-pair[hidden]{display:none}
 .theme-pair button{-webkit-appearance:none;appearance:none;position:relative;width:13px;height:13px;border:none;border-radius:50%;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:var(--t-999999,#999);cursor:pointer}
 /* 按鈕看起來小，但點擊範圍放大到約 30px，手指才點得到 */
@@ -798,7 +804,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261215v2';
+  window.APP_VERSION='20261215v3';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -871,7 +877,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
         <div class="input-row name-row hidden" id="moreName">
       <div class="input-group" style="flex:1">
         <label id="labelName">姓名或暱稱</label>
-        <input type="text" id="inputName" class="name-input" maxlength="30" placeholder="可不填" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" oninput="_xUser=null;renderSummaryIfReady();updateMoreBtn();syncNameToLr();updateQuickSaveBtn()">
+        <input type="text" id="inputName" class="name-input" maxlength="30" placeholder="可不填" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" oninput="_xUser=null;renderSummaryIfReady();updateMoreBtn();syncNameToLr();updateQuickSaveBtn();updateClearBtn()">
       </div>
     </div>
     <div class="input-row" style="gap:6px">
@@ -914,6 +920,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
         <input type="text" id="inputMin2" placeholder="MM" maxlength="2" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       </div>
     </div>
+    <div class="more-clear-row" id="moreClearRow"><button type="button" id="btnClearAll" class="more-clear-btn" onclick="clearAllFields()" disabled>清空欄位</button></div>
     </form>
   </div>
   <div id="errorMsg" class="error hidden"></div>
@@ -1114,7 +1121,7 @@ const T={
     labelDate:'年', labelMonth:'月', labelDay:'日', labelHour:'時', labelMin:'分', labelTime:'時：分（選填）',
     tab0:'五大\n階段數', tab1:'陽曆¹\n流年表', tab2:'陰曆¹\n流年表', tab1no:'陽曆\n流年表', tab2no:'陰曆\n流年表', tab3:'陽曆²\n流年表', tab4:'陰曆²\n流年表', tab5:'陽曆³\n流年表', tab6:'陰曆³\n流年表',
     leapDivider:'— 閏月第二組 —', bd2Divider:'— 閏月以外的其他生日 —',
-    bd2HintPrefix:'', bd2HintOpen:'輸入更多', bd2HintClose:'收起', bd2Sub:'閏月以外的其他生日（選填）', labelName:'姓名或暱稱', namePh:'可不填', xOpen:'顯示更多', ageWord:'歲次',
+    bd2HintPrefix:'', bd2HintOpen:'輸入更多', bd2HintClose:'收起', clearAll:'清空欄位', bd2Sub:'閏月以外的其他生日（選填）', labelName:'姓名或暱稱', namePh:'可不填', xOpen:'顯示更多', ageWord:'歲次',
     innateTitle:'先天數',
     nineLegendInnate:'先天數', nineLegendPath:'後天數', nineLegendPrime:'主命數',
     phaseTitle:'位格',
@@ -1181,7 +1188,7 @@ const T={
     labelDate:'Year', labelMonth:'Month', labelDay:'Day', labelHour:'Hour', labelMin:'Minute', labelTime:'H：M (opt)',
     tab0:'Life\nStages', tab1:'Solar¹\nTransit', tab2:'Lunar¹\nTransit', tab1no:'Solar\nTransit', tab2no:'Lunar\nTransit', tab3:'Solar²\nTransit', tab4:'Lunar²\nTransit', tab5:'Solar³\nTransit', tab6:'Lunar³\nTransit',
     leapDivider:'— Leap Month Set 2 —', bd2Divider:'— Other Birthday —',
-    bd2HintPrefix:'', bd2HintOpen:'More', bd2HintClose:'Hide', bd2Sub:'Other birthday besides leap month (optional)', labelName:'Name or nickname', namePh:'Optional', xOpen:'Show more', ageWord:'Age',
+    bd2HintPrefix:'', bd2HintOpen:'More', bd2HintClose:'Hide', clearAll:'Clear All', bd2Sub:'Other birthday besides leap month (optional)', labelName:'Name or nickname', namePh:'Optional', xOpen:'Show more', ageWord:'Age',
     innateTitle:'Innate Numbers',
     nineLegendInnate:'Innate', nineLegendPath:'Path', nineLegendPrime:'Prime',
     phaseTitle:'Phase Number',
@@ -1380,6 +1387,8 @@ function applyLang(){
   if(bd2Prefix) bd2Prefix.textContent=t('bd2HintPrefix');
   const bd2Sub=document.getElementById('bd2Sub');
   if(bd2Sub) bd2Sub.textContent=t('bd2Sub');
+  const clrAll=document.getElementById('btnClearAll');
+  if(clrAll) clrAll.textContent=t('clearAll');
   const hb=document.getElementById('btn-bd-toggle');if(hb){const h0=document.querySelector('.bd-header');hb.textContent=(h0&&h0.dataset.hidden==='1')?t('showBd'):t('hideBd');}
   try{updateQuickSaveBtn();}catch(e){}
   const lbN=document.getElementById('labelName');if(lbN) lbN.textContent=t('labelName');
@@ -2489,7 +2498,7 @@ const SLOT3_TARGETS={gregSectionId:'gregSection3',lunSectionId:'lunSection3',nin
   tabGregId:'tab5',tabLunId:'tab6',tabGregIdx:5,tabLunIdx:6,tabGregKey:'tab5',tabLunKey:'tab6',
   dividerId:'slot3Divider',dividerTextId:'slot3DividerText'};
 
-function renderPartial(){_resetFlowNav();
+function renderPartial(){_resetFlowNav();updateClearBtn();
   const syRaw=document.getElementById('inputYear').value.trim();
   const smRaw=document.getElementById('inputMonth').value.trim();
   const sdRaw=document.getElementById('inputDay').value.trim();
@@ -2770,7 +2779,9 @@ function bindDateInputNav(ids){
         if(next) document.getElementById(next).focus();
       }
       if(_pairSel.length){_pairSel=[];renderRecordList();} // 輸入新生日時清空合盤勾選
+      if(id==='inputYear'||id==='inputMonth'||id==='inputDay') _nameSrcCheck();
       renderPartial();
+      updateQuickSaveBtn();
       if(document.body.classList.contains('lr-open')) renderLifeReview();
     });
     el.addEventListener('keydown',function(e){
@@ -2937,6 +2948,17 @@ function onWcSurnameInput(){
   renderWorkCode();
 }
 // 每組別名跟護照名一樣是「名＋姓」兩格；姓預設複製護照的姓，可以修改（改過就不再連動）
+// 英文姓名數：姓的格子刪空後再按刪除鍵，跳回同一組的「名」格子接著刪（護照名、別名都適用）
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Backspace') return;
+  const el=e.target;
+  if(!el||el.value!==''||!(el.id==='wcSurname'||(el.classList&&el.classList.contains('wc-alias-sur')))) return;
+  const g=el.id==='wcSurname'?document.getElementById('wcGiven'):el.closest('.wc-alias-row')&&el.closest('.wc-alias-row').querySelector('.wc-alias-given');
+  if(!g) return;
+  e.preventDefault();
+  g.focus();
+  const n=g.value.length;try{g.setSelectionRange(n,n);}catch(_){}
+});
 function addWcAlias(val,focus){
   const v=val||{};
   const mainS=document.getElementById('wcSurname').value.trim();
@@ -3111,6 +3133,43 @@ function openRecordsPanel(){
   renderRecordList();
   document.getElementById('recordsOverlay').classList.add('open');
 }
+// 名字是從紀錄帶進來的（載入紀錄、存檔後帶入、我的生日）→ 主生日年月日改到跟那筆對不上時，清空名字與連結
+// 自己手打的名字不動；只改時分不清空
+let _nameSrc=null; // {id,name,wc}
+function _nameSrcCheck(){
+  if(!_nameSrc) return;
+  const r=getRecords().find(x=>x.id===_nameSrc.id);
+  const v=id=>parseInt(document.getElementById(id).value,10);
+  if(r&&r.year===v('inputYear')&&r.month===v('inputMonth')&&r.day===v('inputDay')) return;
+  const inNm=document.getElementById('inputName');
+  if(inNm.value.trim()===_nameSrc.name&&_nameSrc.name){
+    inNm.value='';
+    try{syncNameToLr();}catch(e){}
+    _xUser=null;updateMoreBtn();
+  }
+  if(_nameSrc.wc&&JSON.stringify(currentWorkCodeParams())===JSON.stringify(_nameSrc.wc)) loadWorkCode(null);
+  if(_lrRecId===_nameSrc.id) _lrRecId=null;
+  _nameSrc=null;
+  updateQuickSaveBtn();
+}
+// 清空全部欄位（輸入更多展開後的最下方）：主生日、其他生日、姓名、英文姓名數，並斷開紀錄連結；已存的紀錄不受影響
+function updateClearBtn(){
+  const row=document.getElementById('moreClearRow');if(!row) return;
+  const any=['inputYear','inputMonth','inputDay','inputHour','inputMin','inputYear2','inputMonth2','inputDay2','inputHour2','inputMin2','inputName'].some(id=>{const e=document.getElementById(id);return e&&e.value.trim();});
+  const btn=document.getElementById('btnClearAll');if(btn) btn.disabled=!any; // 一直顯示；沒有內容時變淡、按了沒反應
+}
+function clearAllFields(){
+  ['inputYear','inputMonth','inputDay','inputHour','inputMin','inputYear2','inputMonth2','inputDay2','inputHour2','inputMin2','inputName'].forEach(id=>{const e=document.getElementById(id);if(e) e.value='';});
+  try{loadWorkCode(null);}catch(e){}
+  try{syncNameToLr();}catch(e){}
+  _nameSrc=null;_lrRecId=null;_xUser=null;
+  if(_pairSel.length){_pairSel=[];renderRecordList();}
+  renderPartial();
+  updateMoreBtn();
+  updateQuickSaveBtn();
+  if(document.body.classList.contains('lr-open')) renderLifeReview();
+  if(typeof gtag==='function') gtag('event','fields_cleared');
+}
 function _recDefaultName(){
   const _lrNm=document.body.classList.contains('lr-open')?document.getElementById('lrName').value.trim():'';
   const _inNm=document.getElementById('inputName').value.trim();
@@ -3179,7 +3238,7 @@ function saveRecord(){
   _lrRecId=record.id;
   // 計算頁的「姓名或暱稱」還空著 → 帶入剛存的名字（跟從紀錄載入一樣）
   const inNm=document.getElementById('inputName');
-  if(nameRaw&&!inNm.value.trim()){inNm.value=nameRaw;_xUser=null;updateMoreBtn();renderSummaryIfReady();try{syncNameToLr();}catch(e){}}
+  if(nameRaw&&!inNm.value.trim()){inNm.value=nameRaw;_nameSrc={id:record.id,name:nameRaw,wc:null};_xUser=null;updateMoreBtn();renderSummaryIfReady();try{syncNameToLr();}catch(e){}}
   if(document.body.classList.contains('lr-open')) _lrUpdNoteTips();
   document.getElementById('recNameInput').value='';
   setRecMsg(t('recSaved'),'ok');
@@ -3252,6 +3311,7 @@ function loadRecord(id){
   // 生命回顧表的名字欄帶入紀錄姓名（未命名的紀錄留空）
   { const ln=document.getElementById('lrName'); if(ln) ln.value=(r.name&&r.name!==t('recUnnamed'))?r.name:''; }
   document.getElementById('inputName').value=(r.name&&r.name!==t('recUnnamed'))?r.name:'';
+  _nameSrc={id:r.id,name:document.getElementById('inputName').value,wc:r.workCode?currentWorkCodeParams():null};
   _xUser=null;
   updateMoreBtn();
   closeRecordsPanel();
