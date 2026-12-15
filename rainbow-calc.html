@@ -774,7 +774,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261214v4';
+  window.APP_VERSION='20261214v5';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -3485,7 +3485,7 @@ function renderRhythmSet(bpL,bpR,nameL,nameR,startYear){
     const flowDiv=`<div class="rhythm-flow">+${gStr} −${lStr}</div>`;
     return position==='top'?(dateDiv+nameDiv+flowDiv):(flowDiv+nameDiv+dateDiv);
   }
-  return '<div class="rhythm-strip">'+segs.map(s=>{
+  return '<div class="rhythm-strip"'+(segs.length<6?' style="grid-template-columns:repeat('+segs.length+',minmax(0,1fr))"':'')+'>'+segs.map(s=>{
     const fL=rhythmFlowAt(bpL,s.start.y,s.start.m,s.start.d);
     const fR=rhythmFlowAt(bpR,s.start.y,s.start.m,s.start.d);
     const dateStr=`${s.start.y}/${p2(s.start.m)}/${p2(s.start.d)}`;
