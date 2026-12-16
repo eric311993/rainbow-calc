@@ -492,7 +492,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .nl-d-num{font-family:'MPLUS1Code',monospace;font-weight:700;margin-right:8px}
 .nl-badge{font-size:10px;color:#8a6508;background:#fbf3dc;border-radius:8px;padding:1px 6px;white-space:nowrap}
 .nl-badge-none{color:var(--t-888888,#888);background:var(--b-f2f2f2,#f2f2f2)}
-.nl-hint{margin-top:5px;font-size:12px;color:#2f6fae;line-height:1.6}
+.nl-hint{margin-top:5px;font-size:12px;color:var(--t-2f6fae,#2f6fae);line-height:1.6}
 .nl-row{margin-top:5px;font-size:12px;color:var(--t-555555,#555);line-height:1.6}
 .nl-row b{color:var(--t-1a1a1a,#1a1a1a);font-weight:500;margin-right:4px}
 .nl-other{-webkit-appearance:none;appearance:none;margin-top:8px;background:none;border:0;padding:0;font-family:inherit;font-size:12px;color:#8a6508;cursor:pointer;text-align:left}
@@ -767,7 +767,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .theme-pair button svg{width:8px;height:8px;display:block}
 .theme-pair button.on{background:var(--b-1a1a1a,#1a1a1a);color:var(--t-ffffff,#fff)}
 /* App 夜間模式配色（tools/dark-palette.py 產生）：只有 html.dark 才定義變數，其餘情況一律用 var() 裡的原色 */
-html.dark{color-scheme:dark;--b-1a1a1a:#ece7dc;--b-333333:#e2ddd2;--b-c0392b:#d9604f;--b-d4a017:#e8bd4f;--b-d6eaff:#213449;--b-e0e0e0:#3b3832;--b-e8e8e8:#34322d;--b-eeeeee:#2c2a26;--b-f0f0f0:#2a2825;--b-f5f5f5:#141311;--b-f9f9f9:#232220;--b-fafafa:#232220;--b-fdf0c8:#3c341f;--b-fdf6e0:#302c1e;--b-ffd6d6:#4b2b2b;--b-fff5f5:#3a2525;--b-fff8e1:#34301e;--b-fff9d6:#36311d;--b-fffdf5:#2d291e;--b-fffdf6:#2d291e;--b-ffffff:#1e1d1a;--l-1a1a1a:#8a8478;--l-666666:#5e5a51;--l-b8860b:#e3b24e;--l-bbbbbb:#55514a;--l-c0392b:#f07062;--l-cccccc:#4c4840;--l-d4a017:#e8bd4f;--l-d8c48a:#6a5c35;--l-dddddd:#413d36;--l-e0e0e0:#3b3832;--l-e5e5e5:#38352f;--l-e74c3c:#f27a6d;--l-e8c97a:#7a6532;--l-e8d49a:#6f5f33;--l-e8e8e8:#34322d;--l-eeeeee:#2c2a26;--l-f0d080:#8c7434;--l-f0d5d0:#4a302c;--t-000000:#f4efe4;--t-1a1a1a:#ece7dc;--t-2c8a4a:#62c98f;--t-2e9e5b:#62c98f;--t-333333:#e2ddd2;--t-444444:#d0cabd;--t-488850:#80c58a;--t-4a90d9:#78acea;--t-4a9a4a:#80c58a;--t-555555:#c2bcaf;--t-666666:#aaa497;--t-777777:#9a9488;--t-888888:#8e887c;--t-8a6d1a:#d9b866;--t-999999:#7f7a6f;--t-aaaaaa:#736e64;--t-b8860b:#e3b24e;--t-bbbbbb:#625e55;--t-c0392b:#f07062;--t-cccccc:#58544c;--t-d4bf87:#8f7d4c;--t-e06c75:#f08d95;--t-ffffff:#1e1d1a}
+html.dark{color-scheme:dark;--b-1a1a1a:#ece7dc;--b-333333:#e2ddd2;--b-c0392b:#d9604f;--b-d4a017:#e8bd4f;--b-d6eaff:#213449;--b-e0e0e0:#3b3832;--b-e8e8e8:#34322d;--b-eeeeee:#2c2a26;--b-f0f0f0:#2a2825;--b-f5f5f5:#141311;--b-f9f9f9:#232220;--b-fafafa:#232220;--b-f2f2f2:#2a2825;--b-fdf0c8:#3c341f;--b-fdf3d6:#4a3f20;--b-fdf6e0:#302c1e;--b-ffd6d6:#4b2b2b;--b-fff5f5:#3a2525;--b-fff8e1:#34301e;--b-fff9d6:#36311d;--b-fffdf5:#2d291e;--b-fffdf6:#2d291e;--b-ffffff:#1e1d1a;--l-1a1a1a:#8a8478;--l-666666:#5e5a51;--l-b8860b:#e3b24e;--l-bbbbbb:#55514a;--l-c0392b:#f07062;--l-cccccc:#4c4840;--l-d4a017:#e8bd4f;--l-d8c48a:#6a5c35;--l-dddddd:#413d36;--l-e0e0e0:#3b3832;--l-e5e5e5:#38352f;--l-e74c3c:#f27a6d;--l-e8c97a:#7a6532;--l-e8d49a:#6f5f33;--l-e8e8e8:#34322d;--l-eeeeee:#2c2a26;--l-f0d080:#8c7434;--l-f0d5d0:#4a302c;--t-000000:#f4efe4;--t-1a1a1a:#ece7dc;--t-2c8a4a:#62c98f;--t-2e9e5b:#62c98f;--t-2f6fae:#78acea;--t-333333:#e2ddd2;--t-444444:#d0cabd;--t-488850:#80c58a;--t-4a90d9:#78acea;--t-4a9a4a:#80c58a;--t-555555:#c2bcaf;--t-666666:#aaa497;--t-777777:#9a9488;--t-888888:#8e887c;--t-8a6d1a:#d9b866;--t-999999:#7f7a6f;--t-aaaaaa:#736e64;--t-b8860b:#e3b24e;--t-bbbbbb:#625e55;--t-c0392b:#f07062;--t-cccccc:#58544c;--t-d4bf87:#8f7d4c;--t-e06c75:#f08d95;--t-ffffff:#1e1d1a}
 /* 沒指定底色的輸入框（紀錄面板等）在深色系統樣式下會變成系統灰，統一成頁面底色 */
 html.dark :where(input:not([type=file]),textarea,select){background-color:#1e1d1a}
 html.dark input::placeholder,html.dark textarea::placeholder{color:#625e55}
@@ -820,7 +820,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261215v6';
+  window.APP_VERSION='20261216v1';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -849,6 +849,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
         args.forEach(a=>{
           if(a==='-1') k+='_prev';
           else if(a==='1'&&/Nav|Page|Step/.test(m[1])) k+='_next';
+          else if(/^\d{6,}$/.test(a)) return; // 紀錄編號不放進事件名稱，否則每筆紀錄各算一個事件
           else if(/^-?\d+$/.test(a)) k+='_'+a;
           else if(/^'[\w-]*'$/.test(a)) k+='_'+a.slice(1,-1);
         });
@@ -1036,7 +1037,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
     <span style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0">© 2026 Eric CH / <a id="footerStudio" href="https://www.therootshollow.com" target="_blank" style="color:inherit;text-decoration:none;">樹根樹洞</a>·　<a href="https://instagram.com/eric.hypnotist" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none;display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg> @eric.hypnotist</a></span><br>
     <a href="https://www.therootshollow.com" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none">www.therootshollow.com</a>
     <div class="theme-pair" id="themePair" hidden><button type="button" data-m="light" onclick="setThemeMode('light')" aria-label="淺色"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg></button><button type="button" data-m="dark" onclick="setThemeMode('dark')" aria-label="深色"><svg viewBox="0 0 16 16"><path d="M13.6 10.4A6 6 0 0 1 5.6 2.4a6 6 0 1 0 8 8z" fill="currentColor"/></svg></button></div>
-    <div id="appVersion" style="margin-top:6px;font-size:10px;color:var(--t-cccccc,#ccc)">版本 20261214v2</div>
+    <div id="appVersion" style="margin-top:6px;font-size:10px;color:var(--t-cccccc,#ccc)">版本 20261216v1</div>
   </div>
 </div>
 <div class="records-overlay" id="recordsOverlay" onclick="if(event.target===this)closeRecordsPanel()">
@@ -1899,6 +1900,8 @@ function nlRender(el){
     desc.innerHTML=d;
   }
 }
+// 轉橫向／視窗寬度改變時，已畫的連線依新的格子位置重畫
+window.addEventListener('resize',()=>{document.querySelectorAll('[data-nl-root]').forEach(el=>{if(el._nl&&el._nl.sel&&el.offsetParent) nlDraw(el);});});
 function nlEl(btn){return btn.closest('[data-nl-root]');}
 function nlPick(btn,side,k){
   const el=nlEl(btn); const st=el._nl;
@@ -3058,6 +3061,8 @@ function loadWorkCode(wc){
 // ══════════════════════════════════
 const RECORDS_KEY='rainbowRecords';
 
+// 沒填名字的紀錄：存檔當下的語言決定存成「未命名」或 Unnamed，兩種都要認得
+function recRealName(r){const n=r&&r.name?String(r.name):'';return (n===T.zh.recUnnamed||n===T.en.recUnnamed)?'':n;}
 function getRecords(){
   try{return JSON.parse(localStorage.getItem(RECORDS_KEY))||[];}
   catch{return [];}
@@ -3105,8 +3110,10 @@ function importRecordsFile(event){
       const existing=getRecords();
       const existingIds=new Set(existing.map(r=>r.id));
       let addedCount=0;
+      let hasMine=existing.some(r=>r.mine); // 「我的生日」只能有一筆：本機已設定就以本機為準
       imported.forEach(r=>{
         if(r&&typeof r==='object'&&r.year&&r.month&&r.day&&!existingIds.has(r.id)){
+          if(r.mine){if(hasMine) delete r.mine;else hasMine=true;}
           existing.push(r);
           existingIds.add(r.id);
           addedCount++;
@@ -3353,8 +3360,8 @@ function loadRecord(id){
   _lrRecId=id; // 生命回顧表的填寫內容之後自動存進這筆紀錄
   loadWorkCode(r.workCode||null); // 沒存名字的紀錄會清空工作密碼欄位，避免殘留上一位的名字
   // 生命回顧表的名字欄帶入紀錄姓名（未命名的紀錄留空）
-  { const ln=document.getElementById('lrName'); if(ln) ln.value=(r.name&&r.name!==t('recUnnamed'))?r.name:''; }
-  document.getElementById('inputName').value=(r.name&&r.name!==t('recUnnamed'))?r.name:'';
+  { const ln=document.getElementById('lrName'); if(ln) ln.value=recRealName(r).slice(0,20); }
+  document.getElementById('inputName').value=recRealName(r);
   _nameSrc={id:r.id,name:document.getElementById('inputName').value,wc:r.workCode?currentWorkCodeParams():null};
   _xUser=null;
   updateMoreBtn();
@@ -3370,7 +3377,7 @@ function askDeleteRecord(id){
   el.dataset.cf='1';
   // 確認句帶入名字（名字太長由 CSS 依剩餘寬度截斷加「…」）；未命名時用「這筆紀錄」
   const r=getRecords().find(x=>x.id===id);
-  const nm=r&&r.name&&r.name!==t('recUnnamed')?String(r.name):'';
+  const nm=recRealName(r);
   // 前後文字固定不縮，只有名字會縮短：「確認刪除」＋名字＋「？」
   const parts=t('recDeleteConfirmName').split('{n}');
   const msg=nm?`<span class="rec-cf-fix">${parts[0]}</span><span class="rec-cf-nm">${escapeHtmlRec(nm)}</span><span class="rec-cf-fix">${parts[1]||''}</span>`:`<span class="rec-cf-fix">${t('recDeleteConfirm')}</span>`;
@@ -4486,7 +4493,7 @@ window.addEventListener('resize',()=>{ if(document.body.classList.contains('lr-o
 document.getElementById('recNameInput').addEventListener('input',function(){
   if(!document.body.classList.contains('lr-open')) return;
   document.getElementById('lrName').value=this.value.slice(0,20);
-  syncNameFromLr();
+  syncNameFromLr(this.value);
   renderLifeReview();
 });
 // 輸入區「姓名或暱稱」與生命回顧表「名字」雙向同步（生命回顧表欄位上限 20 字）
@@ -4495,9 +4502,12 @@ function syncNameToLr(){
   ln.value=document.getElementById('inputName').value.slice(0,20);
   if(document.body.classList.contains('lr-open')) renderLifeReview();
 }
-function syncNameFromLr(){
+// full＝紀錄面板輸入的完整名字；生命回顧表的欄位最多 20 字（列印頁首放得下的長度），計算頁的名字更長時不回寫，避免被截短（整格清空才一起清空）
+function syncNameFromLr(full){
   const inN=document.getElementById('inputName');if(!inN) return;
-  inN.value=document.getElementById('lrName').value;
+  const v=full!==undefined?full:document.getElementById('lrName').value;
+  if(full===undefined&&v&&inN.value.length>20) return;
+  inN.value=v;
   _xUser=null;updateMoreBtn();renderSummaryIfReady();
 }
 // 用 Canvas 直接畫出每一頁（不用 html2canvas：它畫表格文字的垂直位置會偏移）
