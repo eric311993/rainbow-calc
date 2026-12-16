@@ -543,7 +543,6 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-mine-top{display:flex;justify-content:space-between;align-items:center;margin:-2px 0 8px;padding:0 0 6px 10px;border-bottom:1px solid var(--l-e8c97a,#e8c97a);font-size:14px;font-weight:500;letter-spacing:.1em;color:var(--t-8a6d1a,#8a6d1a)}
 .rec-mine-top>span:last-child{font-weight:400;letter-spacing:0;font-size:11px}
 .rec-mine-link{border:none;background:none;padding:2px 4px;font-family:inherit;font-size:11px;color:var(--t-888888,#888);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
-.rec-mine-dot{color:var(--t-bbbbbb,#bbb);margin:0 2px}
 .rec-item.rec-pickable{cursor:pointer;border-color:var(--l-e8c97a,#e8c97a)}
 .rec-pick-cover{position:absolute;inset:0;z-index:2;border:none;background:transparent;cursor:pointer;border-radius:8px}
 .rec-item-head{display:grid;grid-template-columns:auto auto 1fr auto auto;align-items:center}
@@ -821,7 +820,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261215v5';
+  window.APP_VERSION='20261215v6';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -1158,7 +1157,7 @@ const T={
     recNameInputPh:'姓名或暱稱', recSaveBtn:'儲存這筆生日',
     recNeedDate:'請先輸入生日，再儲存', recSaved:'已儲存',
     recUnnamed:'未命名',
-    recQuickSave:'儲存到紀錄', recQuickSaved:'已存到紀錄 ✓', recDup:'這筆已經存過了', recMineSlot:'我的生日', recMinePick:'點此從紀錄中選擇', recMinePickHint:'點一張紀錄，設為我的生日', recMineChange:'更換', recMineClear:'移除',
+    recQuickSave:'儲存到紀錄', recQuickSaved:'已存到紀錄 ✓', recDup:'這筆已經存過了', recMineSlot:'我的生日', recMinePick:'點此從紀錄中選擇', recMinePickHint:'點一張紀錄，設為我的生日', recMineClear:'移除',
     recListTitle:'已存紀錄', recEmpty:'尚無紀錄', recExportBtn:'匯出', recImportBtn:'匯入',
     recSearchPh:'搜尋姓名', recSearchEmpty:'沒有符合的紀錄',
     recImportSuccess:'已匯入 {n} 筆新紀錄', recImportNone:'沒有新紀錄可匯入（可能已經匯入過）', recImportError:'匯入失敗，檔案格式不正確',
@@ -1226,7 +1225,7 @@ const T={
     recNameInputPh:'Name or nickname', recSaveBtn:'Save This Birthday',
     recNeedDate:'Please enter a birthday first', recSaved:'Saved',
     recUnnamed:'Unnamed',
-    recQuickSave:'Save to Records', recQuickSaved:'Saved to Records ✓', recDup:'This birthday is already saved', recMineSlot:'My Birthday', recMinePick:'Tap to choose from your records', recMinePickHint:'Tap a record to set it as your birthday', recMineChange:'Change', recMineClear:'Remove',
+    recQuickSave:'Save to Records', recQuickSaved:'Saved to Records ✓', recDup:'This birthday is already saved', recMineSlot:'My Birthday', recMinePick:'Tap to choose from your records', recMinePickHint:'Tap a record to set it as your birthday', recMineClear:'Remove',
     recListTitle:'Saved Records', recEmpty:'No records yet', recExportBtn:'Export', recImportBtn:'Import',
     recSearchPh:'Search by name', recSearchEmpty:'No matching records',
     recImportSuccess:'Imported {n} new record(s)', recImportNone:'No new records to import (may already be imported)', recImportError:'Import failed, invalid file format',
@@ -3478,7 +3477,7 @@ function mineSlotHtml(list){
   if(!r) return `<button type="button" class="rec-mine-slot empty" onclick="startPickMine()"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="${REC_CAKE_D}"/></svg>${t('recMineSlot')}<span>${t('recMinePick')}</span></button>`;
   // 參照卡：原紀錄仍在下方列表；這張只顯示名字、陽曆生日與「載入」，沒有刪除，移除也只拿掉這張
   const tm=(r.hour!==null&&r.hour!==undefined)?` ${p2(r.hour)}:${(r.minute!==null&&r.minute!==undefined)?p2(r.minute):'--'}`:'';
-  return `<div class="rec-item rec-pinned rec-mine-ref"><div class="rec-pin-badge rec-mine-badge active" aria-hidden="true"><svg viewBox="0 0 448 512"><path d="${REC_CAKE_D}"/></svg></div><div class="rec-mine-top"><span>${t('recMineSlot')}</span><span><button type="button" class="rec-mine-link" onclick="startPickMine()">${t('recMineChange')}</button><span class="rec-mine-dot">·</span><button type="button" class="rec-mine-link" onclick="clearMine()">${t('recMineClear')}</button></span></div><div class="rec-item-name">${escapeHtmlRec(r.name)}</div><div class="rec-mine-date">+${r.year}/${p2(r.month)}/${p2(r.day)}${tm}</div><div class="rec-item-actions"><button onclick="loadRecord(${r.id})">${t('recLoadBtn')}</button></div></div>`;
+  return `<div class="rec-item rec-pinned rec-mine-ref"><div class="rec-pin-badge rec-mine-badge active" aria-hidden="true"><svg viewBox="0 0 448 512"><path d="${REC_CAKE_D}"/></svg></div><div class="rec-mine-top"><span>${t('recMineSlot')}</span><span><button type="button" class="rec-mine-link" onclick="clearMine()">${t('recMineClear')}</button></span></div><div class="rec-item-name">${escapeHtmlRec(r.name)}</div><div class="rec-mine-date">+${r.year}/${p2(r.month)}/${p2(r.day)}${tm}</div><div class="rec-item-actions"><button onclick="loadRecord(${r.id})">${t('recLoadBtn')}</button></div></div>`;
 }
 function toggleRecordDetail(id){
   const wrap=document.getElementById('rec-detail-'+id);
