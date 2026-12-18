@@ -484,8 +484,6 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .nl-d-head{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nl-d-head.nl-d-empty{color:var(--t-bbbbbb,#bbb);font-size:12px}
 .nl-d-head{height:20px;line-height:20px}
-.nl-desc{text-align:center;margin-top:10px}
-.nl-desc:empty{display:none}
 .nl-detail:empty{display:none}
 .nl-d-head{font-size:13px;color:var(--t-1a1a1a,#1a1a1a)}
 .nl-d-side{font-size:11px;color:var(--t-888888,#888);margin-right:6px}
@@ -493,11 +491,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .nl-badge{font-size:10px;color:#8a6508;background:#fbf3dc;border-radius:8px;padding:1px 6px;white-space:nowrap}
 .nl-badge-none{color:var(--t-888888,#888);background:var(--b-f2f2f2,#f2f2f2)}
 .nl-hint{margin-top:5px;font-size:12px;color:var(--t-2f6fae,#2f6fae);line-height:1.6}
-.nl-row{margin-top:5px;font-size:12px;color:var(--t-555555,#555);line-height:1.6}
-.nl-row b{color:var(--t-1a1a1a,#1a1a1a);font-weight:500;margin-right:4px}
 .nl-other{-webkit-appearance:none;appearance:none;margin-top:8px;background:none;border:0;padding:0;font-family:inherit;font-size:12px;color:#8a6508;cursor:pointer;text-align:left}
-.nl-tbd{color:var(--t-bbbbbb,#bbb)}
-.nl-note{margin-top:8px;font-size:10px;color:var(--t-999999,#999)}
 /* 紀錄面板 */
 #langBtn{position:absolute;top:32px;left:20px;right:auto}
 .records-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100}
@@ -820,7 +814,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261216v1';
+  window.APP_VERSION='20261218v1';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -1741,7 +1735,6 @@ function renderNineGrids(gInnate,lInnate,gPathNums,lPathNums,gDestNums,lDestNums
         <div class="nine-grid-collapsible nine-lines-collapsible"><div class="nl-side" data-nl-side="L"></div></div>
       </div>
     </div>
-    <div class="nine-grid-collapsible nine-lines-collapsible"><div class="nl-desc"></div></div>
 
     `;
   // 保留已有內容（如標題），只移除舊的 nine-grid-wrap 與圖例
@@ -1771,10 +1764,9 @@ function renderNineGrids(gInnate,lInnate,gPathNums,lPathNums,gDestNums,lDestNums
 // ‧先天＋後天＋主命都算；三個數字都來自先天＝「先天完整」
 // ‧能量跳脫：兩圈以上的數字，可分「圈數−1」圈給跳得到的數字（直線／斜線，角落不能跳對面兩格；5、0 可支援全部；0 可被所有數字支援）
 // ‧可跳脫補成：缺的數字都有兩圈以上的數字跳得過去
-// ‧前 6 條國曆、農曆名稱不同；後 6 條兩個名稱是高階／低階
+// ‧每條線都有兩個名稱（直橫 6 條原本分國曆／農曆、其他 6 條原本分高階／低階），畫面上兩個一起列、不區分
 // ══════════════════════════════════
-// 描述（國曆／農曆表現、高階、低階）只在 App 版顯示（屬於「九宮格能量盤」內購）；網頁版只列名稱與補成提示
-const NL_SHOW_DESC=!!window.__isNative;
+// NL_LINES 裡的描述欄位（gb／gh／gl、lb／lh／ll、h／o、gc／lc）目前畫面上不顯示，留給之後的連線參考卡片
 const NL_POS={1:[0,0],2:[0,1],3:[0,2],4:[1,0],5:[1,1],6:[1,2],7:[2,0],8:[2,1],9:[2,2],0:[1,3]};
 const NL_LINES=[
   {k:'123',ge:'Artistry Line',le:'Wayward Line',g:'藝術線',l:'任性線',
@@ -1827,9 +1819,10 @@ function nlCompute(src){
   return{cnt,status,supporters};
 }
 function nlName(L,side){
-  // 英文高低階：前面省略 Line，只在最後寫一次（Career / Workaholic Line），320px 才放得下
-  if(lang==='en') return L.g?(side==='G'?L.ge:L.le):L.hie+' / '+L.loe;
-  return L.g?(side==='G'?L.g:L.l):L.hi+'／'+L.lo;
+  // 每條線都列兩個名字，不分國曆／農曆、高階／低階（2026.12.18 依助教建議），讓解讀師或使用者自己感覺哪個名字最有感
+  // 直橫 6 條：國曆名稱在前、農曆名稱在後；英文前面省略 Line，只在最後寫一次（Artistry / Wayward Line），320px 才放得下
+  if(lang==='en') return L.g?L.ge.replace(/ Line$/,'')+' / '+L.le:L.hie+' / '+L.loe;
+  return L.g?L.g+'／'+L.l:L.hi+'／'+L.lo;
 }
 // 補成提示做成兩列表格：第一列＝沒有的數字，第二列＝有多的哪些數字可支援；每組一欄，組與組之間一條淡灰直線，固定兩行
 // 支援者相同的缺數合併成一欄（缺 1、9 都由 5 支援 → 一欄「1 9／5」）；一條線最多缺 3 個 → 最多 3 欄
@@ -1875,9 +1868,8 @@ function nlRender(el){
     box.innerHTML=h;
   });
   nlDraw(el);
-  const det=el.querySelector('.nl-detail'), desc=el.querySelector('.nl-desc');
+  const det=el.querySelector('.nl-detail');
   if(!det) return;
-  if(desc) desc.innerHTML='';
   if(!st.sel){det.innerHTML='<div class="nl-d-head nl-d-empty">'+t('nlTap')+'</div><div class="nl-hint">&nbsp;</div>';return;}
   const side=st.sel.side,L=NL_LINES.find(x=>x.k===st.sel.k),s=st[side].status[L.k];
   const sideLabel=side==='G'?t('greg')+'(+)':t('lun')+'(-)';
@@ -1889,16 +1881,6 @@ function nlRender(el){
   else h+='<div class="nl-hint"><div>'+(s.full?'<span class="nl-badge">'+t('nlFull')+'</span>':nlCompText(s.comp))+'</div></div>';
   det.innerHTML=h;
   // 描述（App 版）放在連線按鈕下方，不影響按鈕位置
-  if(NL_SHOW_DESC&&desc){
-    const TBD='<span class="nl-tbd">'+t('nlTbd')+'</span>';
-    const base=L.g?(side==='G'?L.gb:L.lb):(side==='G'?L.gc:L.lc);
-    const hi=L.g?(side==='G'?L.gh:L.lh):L.h, lo=L.g?(side==='G'?L.gl:L.ll):L.o;
-    let d='';
-    if(base) d+='<div class="nl-row">'+base+'</div>';
-    d+='<div class="nl-row"><b>'+t('nlHi')+'</b>'+(hi||TBD)+'</div><div class="nl-row"><b>'+t('nlLo')+'</b>'+(lo||TBD)+'</div>';
-    d+='<div class="nl-note">'+t('nlNote')+'</div>';
-    desc.innerHTML=d;
-  }
 }
 // 轉橫向／視窗寬度改變時，已畫的連線依新的格子位置重畫
 window.addEventListener('resize',()=>{document.querySelectorAll('[data-nl-root]').forEach(el=>{if(el._nl&&el._nl.sel&&el.offsetParent) nlDraw(el);});});
