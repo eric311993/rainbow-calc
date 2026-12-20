@@ -633,7 +633,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .relnum-label{font-size:10px;color:var(--t-999999,#999);margin-top:5px;letter-spacing:.05em;text-align:center}
 .relnum-sub{font-size:10px;color:var(--t-cccccc,#ccc);font-family:'MPLUS1Code',monospace;text-align:center;line-height:1.4}
 .relnum-blank{visibility:hidden}
-.bond-row{display:flex;justify-content:flex-start;gap:6px;overflow-x:auto;padding:8px 2px;-webkit-overflow-scrolling:touch}
+.bond-row{display:flex;justify-content:flex-start;gap:6px;padding:8px 2px}
 .bond-row::after,.bond-row::before{content:'';margin:auto}
 /* 份：固定六欄 grid，不橫滑；minmax(0,1fr) 讓欄寬不被內容撐開 */
 .rhythm-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:8px 2px 12px}
@@ -831,7 +831,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261220v1';
+  window.APP_VERSION='20261220v2';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -3808,23 +3808,56 @@ function renderPairPanel(L,R){
   fitBondRows();
 }
 // 緣：整個緣等比例縮放到剛好填滿面板寬度（任何螢幕、任何生日組合都一樣）；面板打開時才量得到寬度
+// 不用 scrollWidth（Safari 對兩端有 ::before/::after 的 flex 列量不準）：
+// 直接量這一排所有矩陣與裡面每個字實際佔到的最左～最右，跟可用寬度（扣掉左右內距）比；<1 代表超出
+function _bondSpan(r){let L=Infinity,R=-Infinity;
+  r.querySelectorAll('.relnum-matrix,.relnum-matrix *').forEach(e=>{const b=e.getBoundingClientRect();if(b.width){if(b.left<L)L=b.left;if(b.right>R)R=b.right;}});
+  return R-L;}
+function _bondAvail(r){const cs=getComputedStyle(r);return r.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);}
+function _bondWorst(rows){return Math.min(...rows.map(r=>_bondAvail(r)/_bondSpan(r)));}
+function _bondOpen(){return !!document.getElementById('pairOverlay')?.classList.contains('open');}
+let _bondRO=null,_bondRaf=0;
 function fitBondRows(){
   const cap=document.getElementById('pairCapture');
   if(!cap) return;
   cap.style.setProperty('--bs','1');
-  if(!document.getElementById('pairOverlay').classList.contains('open')) return;
+  if(!_bondOpen()) return;
   const rows=[...cap.querySelectorAll('.bond-row')];
   if(!rows.length) return;
-  const ratio=()=>Math.min(...rows.map(r=>r.clientWidth/r.scrollWidth));
-  // 內容的實際寬度＝矩陣寬度＋間距＋左右內距（放得下時 scrollWidth 等於容器寬，量不出內容寬，所以自己加）
-  const natural=r=>{const ms=[...r.querySelectorAll('.relnum-matrix')],cs=getComputedStyle(r);
-    return ms.reduce((t,m)=>t+m.getBoundingClientRect().width,0)+parseFloat(cs.columnGap||0)*(ms.length-1)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);};
-  // 以最寬的一排（上排 5 個）為準，等比例放大或縮小到剛好填滿，再逐步微調到不超出
-  let bs=Math.floor(Math.min(...rows.map(r=>r.clientWidth/natural(r)))*100)/100;
-  cap.style.setProperty('--bs',String(bs));
-  for(let i=0;i<8&&ratio()<1;i++){bs=Math.floor((bs-0.01)*100)/100;cap.style.setProperty('--bs',String(bs));}
+  let bs=1;
+  const set=v=>{bs=v;cap.style.setProperty('--bs',String(v));};
+  // 以最擠的一排（通常上排 5 個）為準，按比例一次放大／縮小到位，再複查幾次修掉字寬非線性的誤差
+  for(let i=0;i<3;i++) set(bs*_bondWorst(rows));
+  // 留 2% 安全邊，避免 Safari 小數像素進位又擠出去；萬一還是超出再逐步縮
+  set(Math.floor(bs*0.98*100)/100);
+  for(let i=0;i<10&&_bondWorst(rows)<1;i++) set(Math.floor((bs-0.01)*100)/100);
+  _watchBondRows(rows);
 }
-window.addEventListener('resize',()=>{if(document.getElementById('pairOverlay')?.classList.contains('open')) fitBondRows();});
+// iPhone Safari 字型換上來時不一定會發 loadingdone，所以直接監看矩陣尺寸：尺寸變了（字型晚到、轉向等）
+// 而且超出或明顯偏小，就在下一幀重算。重算一定排到下一幀，不在監看的回呼裡直接改尺寸，
+// 否則 Safari 會丟出 ResizeObserver loop 錯誤；監看器只建一次，每次重算只換監看的對象
+function _watchBondRows(rows){
+  if(!window.ResizeObserver) return;
+  try{
+    if(!_bondRO) _bondRO=new ResizeObserver(()=>{
+      if(_bondRaf) return;
+      _bondRaf=requestAnimationFrame(()=>{
+        _bondRaf=0;
+        try{
+          if(!_bondOpen()) return;
+          const rs=[...document.querySelectorAll('#pairCapture .bond-row')];
+          if(!rs.length) return;
+          const k=_bondWorst(rs); if(k<1||k>1.06) fitBondRows();
+        }catch(e){}
+      });
+    });
+    _bondRO.disconnect();
+    rows.forEach(r=>r.querySelectorAll('.relnum-matrix').forEach(m=>_bondRO.observe(m)));
+  }catch(e){}
+}
+window.addEventListener('resize',()=>{if(_bondOpen()) fitBondRows();});
+// 網頁版字型從 Google Fonts 下載（display=swap），面板打開時可能還在用系統字；字型換上來後再算一次
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',()=>{if(_bondOpen()) fitBondRows();});
 function changeRhythmPage(dir){
   _rhythmStartYear+=dir*3;
   const list=getRecords();
