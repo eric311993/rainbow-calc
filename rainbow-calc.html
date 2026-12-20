@@ -716,6 +716,17 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
   .rhythm-seg .relnum-inner{grid-template-columns:repeat(2,10px);gap:1px 4px;font-size:10px;padding:2px 4px}
   .rhythm-seg .relnum-label,.rhythm-seg .relnum-sub{font-size:9px}
 }
+/* 緣：不分螢幕寬度、不分生日組合，整個緣（兩排）等比例縮放到剛好填滿面板寬度。
+   以手機版的大小為基準（--bs=1），fitBondRows() 依面板寬度算出 --bs；矩陣左右數字都預留兩位數寬，所以寬度跟生日組合無關。
+   這段要放在手機版、桌機版 media query 之後，才能蓋過兩邊的 .bond-row gap */
+.bond-row{gap:calc(3px*var(--bs,1))}
+.bond-row .relnum-matrix{min-width:0}
+.bond-row .relnum{font-size:calc(11px*var(--bs,1))}
+.bond-row .relnum-mid{gap:calc(3px*var(--bs,1))}
+.bond-row .relnum-mid .relnum{min-width:calc(13px*var(--bs,1))}
+.bond-row .relnum-bkt{font-size:calc(15px*var(--bs,1))}
+.bond-row .relnum-inner{grid-template-columns:repeat(2,calc(10px*var(--bs,1)));gap:calc(1px*var(--bs,1)) calc(3px*var(--bs,1));font-size:calc(9px*var(--bs,1));padding:calc(1px*var(--bs,1)) calc(3px*var(--bs,1))}
+.bond-row .relnum-label,.bond-row .relnum-sub{font-size:calc(8px*var(--bs,1))}
 /* 工作密碼（英文名字計算，2026/12 新增） */
 .wc-section{margin-top:12px;border-top:1px solid var(--l-e8e8e8,#e8e8e8);padding-top:20px;padding-bottom:16px;text-align:center}
 .wc-inputs{display:flex;flex-direction:column;gap:10px}
@@ -814,7 +825,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261218v1';
+  window.APP_VERSION='20261219v1';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -3738,6 +3749,7 @@ function openPairPanel(){
   _rhythmStartYear=null; // 每次重新開啟合盤面板，份的年份區間重置回今年
   renderPairPanel(sel[0],sel[1]);
   document.getElementById('pairOverlay').classList.add('open');
+  fitBondRows(); // 面板打開後才量得到寬度
 }
 function closePairPanel(){
   document.getElementById('pairOverlay').classList.remove('open');
@@ -3767,7 +3779,26 @@ function renderPairPanel(L,R){
   document.getElementById('pairCapture').innerHTML=head
     +`<div class="pair-sec-title">${t('pairBondTitle')}</div><div class="pair-sec-sub">${t('pairBondSub')}</div>`+bondHtml
     +`<div class="pair-sec-title">${t('pairRhythmTitle')}</div><div class="pair-sec-sub">${t('pairRhythmSub')}</div>`+rhythmNav+rhythmHtml;
+  fitBondRows();
 }
+// 緣：整個緣等比例縮放到剛好填滿面板寬度（任何螢幕、任何生日組合都一樣）；面板打開時才量得到寬度
+function fitBondRows(){
+  const cap=document.getElementById('pairCapture');
+  if(!cap) return;
+  cap.style.setProperty('--bs','1');
+  if(!document.getElementById('pairOverlay').classList.contains('open')) return;
+  const rows=[...cap.querySelectorAll('.bond-row')];
+  if(!rows.length) return;
+  const ratio=()=>Math.min(...rows.map(r=>r.clientWidth/r.scrollWidth));
+  // 內容的實際寬度＝矩陣寬度＋間距＋左右內距（放得下時 scrollWidth 等於容器寬，量不出內容寬，所以自己加）
+  const natural=r=>{const ms=[...r.querySelectorAll('.relnum-matrix')],cs=getComputedStyle(r);
+    return ms.reduce((t,m)=>t+m.getBoundingClientRect().width,0)+parseFloat(cs.columnGap||0)*(ms.length-1)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);};
+  // 以最寬的一排（上排 5 個）為準，等比例放大或縮小到剛好填滿，再逐步微調到不超出
+  let bs=Math.floor(Math.min(...rows.map(r=>r.clientWidth/natural(r)))*100)/100;
+  cap.style.setProperty('--bs',String(bs));
+  for(let i=0;i<8&&ratio()<1;i++){bs=Math.floor((bs-0.01)*100)/100;cap.style.setProperty('--bs',String(bs));}
+}
+window.addEventListener('resize',()=>{if(document.getElementById('pairOverlay')?.classList.contains('open')) fitBondRows();});
 function changeRhythmPage(dir){
   _rhythmStartYear+=dir*3;
   const list=getRecords();
