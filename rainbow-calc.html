@@ -510,10 +510,16 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-current-date{font-size:13px;color:var(--t-555555,#555);text-align:center;font-family:'MPLUS1Code',monospace;padding:6px 0}
 .rec-field{margin-bottom:10px}
 .rec-field input[type=text]{width:100%;box-sizing:border-box;border:1px solid var(--l-dddddd,#ddd);border-radius:6px;padding:8px 10px;font-size:16px;font-family:inherit;text-align:center}
-.rec-search-wrap{position:relative}
+.rec-search-wrap{position:relative;display:none}
+.rec-search-wrap.open{display:block}
+.rec-search-toggle svg{width:11px;height:11px;vertical-align:-1px;margin-right:4px}
+.rec-search-toggle.on{border-color:var(--l-d8c48a,#d8c48a)!important;background:var(--b-fffdf5,#fffdf5)!important;color:var(--t-8a6d1a,#8a6d1a)!important}
+.rec-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:none;background:none;padding:0;font-size:18px;line-height:26px;color:var(--t-bbbbbb,#bbb);cursor:pointer;font-family:inherit;display:none}
+.rec-search-clear.show{display:block}
 .rec-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--t-bbbbbb,#bbb);pointer-events:none}
-#recSearchInput{padding-left:32px;padding-right:32px}
-.rec-save-btn{width:100%;margin-top:6px;padding:9px;border:1px solid var(--l-dddddd,#ddd);border-radius:20px;background:var(--b-ffffff,#fff);color:var(--t-555555,#555);font-size:13px;font-family:inherit;letter-spacing:.1em;cursor:pointer;transition:all .15s}
+#recSearchInput{padding-left:32px;padding-right:32px;background:var(--b-f2f2f2,#f2f2f2);border:none;border-radius:20px}
+#recSearchInput:focus{outline:none;box-shadow:0 0 0 1px var(--l-d8c48a,#d8c48a)}
+.rec-save-btn{display:block;width:auto;margin:6px auto 0;padding:9px 28px;border:1px solid var(--l-dddddd,#ddd);border-radius:20px;background:var(--b-ffffff,#fff);color:var(--t-555555,#555);font-size:13px;font-family:inherit;letter-spacing:.1em;cursor:pointer;transition:all .15s}
 .rec-save-btn:hover{border-color:var(--l-bbbbbb,#bbb);color:var(--t-333333,#333)}
 .rec-msg{font-size:12px;margin-top:2px;min-height:10px;text-align:center}
 .rec-msg.ok{color:var(--t-2e9e5b,#2e9e5b)}
@@ -825,7 +831,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261219v1';
+  window.APP_VERSION='20261220v1';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -1057,14 +1063,15 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
       <button class="rec-save-btn" id="recSaveBtn" onclick="saveRecord()">儲存這筆生日</button>
       <div class="rec-msg" id="recMsg"></div>
       <div class="rec-section-title-row" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 20px">
+        <button id="recSearchBtn" class="rec-search-toggle" onclick="toggleRecSearch()" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><line x1="13" y1="13" x2="18" y2="18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="recSearchBtnText">搜尋</span></button>
         <button id="recImportBtn" onclick="document.getElementById('recImportFile').click()" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><span id="recImportBtnText">匯入</span></button>
-        <div class="rec-section-title" id="recListTitle" style="margin:0">已存紀錄</div>
         <button id="recExportBtn" onclick="exportRecords()" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><span id="recExportBtnText">匯出</span></button>
         <input type="file" id="recImportFile" accept="application/json,.json" style="display:none" onchange="importRecordsFile(event)">
       </div>
       <div class="rec-field rec-search-wrap" style="margin-bottom:10px">
         <svg class="rec-search-icon" viewBox="0 0 20 20"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><line x1="13" y1="13" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input type="text" id="recSearchInput" placeholder="搜尋姓名" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="onRecSearchInput(this.value)">
+        <button type="button" class="rec-search-clear" id="recSearchClear" onclick="clearRecSearch()" aria-label="clear">×</button>
       </div>
       <div class="rec-pair-sticky" id="recPairSticky"></div>
       <div id="recList"></div>
@@ -1164,7 +1171,7 @@ const T={
     recNeedDate:'請先輸入生日，再儲存', recSaved:'已儲存',
     recUnnamed:'未命名',
     recQuickSave:'儲存到紀錄', recQuickSaved:'已存到紀錄 ✓', recDup:'這筆已經存過了', recMineSlot:'我的生日', recMinePick:'點此從紀錄中選擇', recMinePickHint:'點一張紀錄，設為我的生日', recMineClear:'移除',
-    recListTitle:'已存紀錄', recEmpty:'尚無紀錄', recExportBtn:'匯出', recImportBtn:'匯入',
+    recSearchBtn:'搜尋', recEmpty:'尚無紀錄', recExportBtn:'匯出', recImportBtn:'匯入',
     recSearchPh:'搜尋姓名', recSearchEmpty:'沒有符合的紀錄',
     recImportSuccess:'已匯入 {n} 筆新紀錄', recImportNone:'沒有新紀錄可匯入（可能已經匯入過）', recImportError:'匯入失敗，檔案格式不正確',
     recLoadBtn:'載入', recDeleteBtn:'刪除',
@@ -1232,7 +1239,7 @@ const T={
     recNeedDate:'Please enter a birthday first', recSaved:'Saved',
     recUnnamed:'Unnamed',
     recQuickSave:'Save to Records', recQuickSaved:'Saved to Records ✓', recDup:'This birthday is already saved', recMineSlot:'My Birthday', recMinePick:'Tap to choose from your records', recMinePickHint:'Tap a record to set it as your birthday', recMineClear:'Remove',
-    recListTitle:'Saved Records', recEmpty:'No records yet', recExportBtn:'Export', recImportBtn:'Import',
+    recSearchBtn:'Search', recEmpty:'No records yet', recExportBtn:'Export', recImportBtn:'Import',
     recSearchPh:'Search by name', recSearchEmpty:'No matching records',
     recImportSuccess:'Imported {n} new record(s)', recImportNone:'No new records to import (may already be imported)', recImportError:'Import failed, invalid file format',
     recLoadBtn:'Load', recDeleteBtn:'Delete',
@@ -1424,7 +1431,7 @@ function applyLang(){
   document.getElementById('recNameInput').placeholder=t('recNameInputPh');
   document.getElementById('recSearchInput').placeholder=t('recSearchPh');
   document.getElementById('recSaveBtn').textContent=t('recSaveBtn');
-  document.getElementById('recListTitle').textContent=t('recListTitle');
+  document.getElementById('recSearchBtnText').textContent=t('recSearchBtn');
   document.getElementById('recExportBtnText').textContent=t('recExportBtn');
   document.getElementById('recImportBtnText').textContent=t('recImportBtn');
   document.getElementById('soulTitleText').textContent=t('soulTitle');
@@ -3170,8 +3177,7 @@ function renderRecCurrentDate(){
 function openRecordsPanel(){
   // 卡片標題預設：輸入區「姓名或暱稱」→ 生命回顧表畫面的名字 → 英文姓名數的護照名（大寫），都可再修改
   document.getElementById('recNameInput').value=_recDefaultName();
-  document.getElementById('recSearchInput').value='';
-  _recSearchQuery='';
+  closeRecSearch();
   setRecMsg('','');
   renderRecCurrentDate();
   renderRecordList();
@@ -3512,7 +3518,27 @@ function recordItemHtml(r){
 let _recSearchQuery='';
 function onRecSearchInput(v){
   _recSearchQuery=v.trim();
+  document.getElementById('recSearchClear').classList.toggle('show',v!=='');
   renderRecordList();
+}
+// 搜尋框平常收起，點「搜尋」才展開；收起時一併清空搜尋
+function closeRecSearch(){
+  document.querySelector('.rec-search-wrap').classList.remove('open');
+  document.getElementById('recSearchBtn').classList.remove('on');
+  document.getElementById('recSearchInput').value='';
+  document.getElementById('recSearchClear').classList.remove('show');
+  _recSearchQuery='';
+}
+function toggleRecSearch(){
+  const w=document.querySelector('.rec-search-wrap');
+  if(w.classList.contains('open')){closeRecSearch();renderRecordList();return;}
+  w.classList.add('open');
+  document.getElementById('recSearchBtn').classList.add('on');
+  document.getElementById('recSearchInput').focus();
+}
+function clearRecSearch(){
+  const i=document.getElementById('recSearchInput');
+  i.value='';onRecSearchInput('');i.focus();
 }
 function renderRecordList(){
   const list=getRecords();
