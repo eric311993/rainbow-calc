@@ -832,7 +832,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261221v4';
+  window.APP_VERSION='20261221v5';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -3660,7 +3660,7 @@ function relNum(v){return v>12?sumArr(digs(v)):v;}
 // 方括號矩陣：a=左+ b=右+ c=左− d=右−
 function relNumMatrix(a,b,c,d,label,sub,top){
   const meta=(label?`<div class="relnum-label">${label}</div>`:'')+(sub?`<div class="relnum-sub">${sub}</div>`:'');
-  // top：矩陣正上方的小字編號（緣的「靈魂相遇的順序」）；份不傳，維持原樣
+  // top：矩陣正上方的小字編號（緣的時間序）；份不傳，維持原樣
   const head=top?`<div class="relnum-sub">${top}</div>`:'';
   return `<div class="relnum-matrix">`+head+`<div class="relnum">${relNum(a+b)}</div>`+
   `<div class="relnum-mid"><span class="relnum">${relNum(a+d)}</span><span class="relnum-bracket"><span class="relnum-bkt">[</span><span class="relnum-inner"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span><span class="relnum-bkt">]</span></span><span class="relnum">${relNum(c+b)}</span></div>`+
@@ -3670,10 +3670,10 @@ function relNumBlank(){
   return `<div class="relnum-matrix relnum-blank"><div class="relnum">0</div><div class="relnum-mid"><span class="relnum">0</span><span class="relnum-bracket"><span class="relnum-bkt">[</span><span class="relnum-inner"><span>0</span><span>0</span><span>0</span><span>0</span></span><span class="relnum-bkt">]</span></span><span class="relnum">0</span></div><div class="relnum">0</div><div class="relnum-sub">0</div></div>`;
 }
 
-// 緣：九組矩陣（上五下四），每組兩個編號，都是淡灰小字：
-//   下方＝今生相遇後的緣份劇本（相遇起點，從青×青開始）97135／8624
-//   上方＝靈魂相遇的順序（時間起點，從幼×幼照時間走到老×老）97531／8642
-// 欄位：[左階段, 右階段, 今生緣份劇本, 靈魂相遇順序]
+// 緣：九組矩陣（上五下四），每組兩個編號，都是淡灰小字，畫面上不寫名稱（讓使用者自己理解）：
+//   下方＝相遇序 97135／8624：講義、簡報的次序，①–⑤ 從前四世（青×青）倒帶回遠古（幼×幼），再往未來走 ⑥–⑨
+//   上方＝時間序 97531／8642：照時間先後，幼×幼最早、老×老最晚（依第 7 堂文字稿「倒帶」「溫故而知新」排出）
+// 欄位：[左階段, 右階段, 相遇序, 時間序]
 const BOND_ROW1=[['老年','老年',9,9],['中年','中年',7,7],['青年','青年',1,5],['少年','少年',3,3],['幼年','幼年',5,1]];
 const BOND_ROW2=[['老年','中年',8,8],['中年','青年',6,6],['青年','少年',2,4],['少年','幼年',4,2]];
 function renderBondSet(mapL,mapR){
@@ -3790,7 +3790,15 @@ function openPairPanel(){
   const sel=_pairSel.map(id=>list.find(r=>r.id===id)).filter(Boolean);
   if(sel.length!==2) return;
   if(typeof gtag==='function') gtag('event','pair_panel_open');
-  sel.sort((a,b)=>(a.year-b.year)||(a.month-b.month)||(a.day-b.day)); // 年長者在左
+  // 年長者在左。同一天出生再比時、分（講義：只差一分鐘也是年紀大的先進入下一階段）；
+  // 任一方沒填時（或兩方都有時、但任一方沒填分而時相同）比不出來，就維持勾選順序
+  const _has=v=>v!==null&&v!==undefined&&v!=='';
+  const _tcmp=(a,b)=>{
+    if(!_has(a.hour)||!_has(b.hour)) return 0;
+    if(+a.hour!==+b.hour) return +a.hour-+b.hour;
+    return (_has(a.minute)&&_has(b.minute))?+a.minute-+b.minute:0;
+  };
+  sel.sort((a,b)=>(a.year-b.year)||(a.month-b.month)||(a.day-b.day)||_tcmp(a,b));
   _pairLastIds=[sel[0].id,sel[1].id];
   _rhythmStartYear=null; // 每次重新開啟合盤面板，份的年份區間重置回今年
   renderPairPanel(sel[0],sel[1]);
