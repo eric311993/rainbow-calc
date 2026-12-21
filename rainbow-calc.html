@@ -534,6 +534,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-mine-badge{cursor:default}
 .rec-mine-date{text-align:center;margin-top:4px;font-family:'MPLUS1Code',monospace;font-size:12px;color:var(--t-888888,#888)}
 .rec-mine-ref{margin-bottom:14px}
+.rec-mine-ref.rec-open .rec-mine-date{display:none}
 .rec-mine-badge svg{width:11px;height:11px}
 .rec-mine-slot{display:block;width:100%;box-sizing:border-box;margin-bottom:8px;padding:12px;border:1px dashed var(--l-e8c97a,#e8c97a);border-radius:8px;background:none;font-family:inherit;font-size:13px;color:var(--t-888888,#888);text-align:center}
 .rec-mine-slot.empty{cursor:pointer}
@@ -831,7 +832,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261221v3';
+  window.APP_VERSION='20261221v4';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -1073,6 +1074,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
         <input type="text" id="recSearchInput" placeholder="搜尋姓名" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="onRecSearchInput(this.value)">
         <button type="button" class="rec-search-clear" id="recSearchClear" onclick="clearRecSearch()" aria-label="clear">×</button>
       </div>
+      <div id="recMineSlot"></div>
       <div class="rec-pair-sticky" id="recPairSticky"></div>
       <div id="recList"></div>
     </div>
@@ -3389,7 +3391,9 @@ function recCancelConfirm(id){
 // 紀錄面板：有填寫內容的紀錄，標題顯示「名字·回顧表」，兩者各自可點；點哪個就高亮哪個，下方換成它的選單
 //   名字 → 載入／刪除（整筆紀錄）　回顧表 → 開啟／清除（只清填寫內容，紀錄保留）
 function recActionsHtml(id){
-  return`<button onclick="loadRecord(${id})">${t('recLoadBtn')}</button><button class="rec-del" onclick="askDeleteRecord(${id})">${t('recDeleteBtn')}</button>`;
+  // 我的生日那筆不給刪除（要先移除我的生日，避免誤刪自己）
+  const isMine=getRecords().some(r=>r.id===id&&r.mine);
+  return`<button onclick="loadRecord(${id})">${t('recLoadBtn')}</button>`+(isMine?'':`<button class="rec-del" onclick="askDeleteRecord(${id})">${t('recDeleteBtn')}</button>`);
 }
 // 同一時間只讓一張卡片處於操作狀態：其他卡片回到初始（沒有底線、載入／刪除、收起刪除確認）
 function recResetOthers(id){
@@ -3481,9 +3485,9 @@ function mineSlotHtml(list){
   const r=list.find(x=>x.mine);
   if(_recPickMine) return `<div class="rec-mine-slot pick"><span>${t('recMinePickHint')}</span><button type="button" class="rec-mine-link" onclick="cancelPickMine()">${t('recDeleteNo')}</button></div>`;
   if(!r) return `<button type="button" class="rec-mine-slot empty" onclick="startPickMine()"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="${REC_CAKE_D}"/></svg>${t('recMineSlot')}<span>${t('recMinePick')}</span></button>`;
-  // 參照卡：原紀錄仍在下方列表；這張只顯示名字、陽曆生日與「載入」，沒有刪除，移除也只拿掉這張
-  const tm=(r.hour!==null&&r.hour!==undefined)?` ${p2(r.hour)}:${(r.minute!==null&&r.minute!==undefined)?p2(r.minute):'--'}`:'';
-  return `<div class="rec-item rec-pinned rec-mine-ref"><div class="rec-pin-badge rec-mine-badge active" aria-hidden="true"><svg viewBox="0 0 448 512"><path d="${REC_CAKE_D}"/></svg></div><div class="rec-mine-top"><span>${t('recMineSlot')}</span><span><button type="button" class="rec-mine-link" onclick="clearMine()">${t('recMineClear')}</button></span></div><div class="rec-item-name">${escapeHtmlRec(r.name)}</div><div class="rec-mine-date">+${r.year}/${p2(r.month)}/${p2(r.day)}${tm}</div><div class="rec-item-actions"><button onclick="loadRecord(${r.id})">${t('recLoadBtn')}</button></div></div>`;
+  // 設定後：金色卡片就是這筆紀錄本身（勾選合盤、名字·回顧表、展開五大階段數、載入都在這張做），
+  // 列表裡的一般卡片藏起來；移除我的生日後一般卡片再出現。沒有刪除：要先移除我的生日才能刪
+  return recordItemHtml(r,true);
 }
 function toggleRecordDetail(id){
   const wrap=document.getElementById('rec-detail-'+id);
@@ -3491,16 +3495,20 @@ function toggleRecordDetail(id){
   const dummy=document.getElementById('rec-detail-dummy-'+id);
   if(!wrap||!btn) return;
   const collapsed=wrap.classList.toggle('collapsed');
+  // 我的生日金色卡片：展開時內容第一行就是陽曆生日，隱藏卡片自己那行，避免重複（不用 :has，舊 iPad 不支援）
+  const card=document.getElementById('rec-item-'+id); if(card) card.classList.toggle('rec-open',!collapsed);
   const label=collapsed?t('recExpand'):t('recCollapse');
   btn.textContent=label;
   if(dummy) dummy.textContent=label;
 }
 
-function recordItemHtml(r){
+function recordItemHtml(r,mine=false){
   const checkedAttr=_pairSel.includes(r.id)?' checked':'';
-  return`<div class="rec-item${r.pinned?' rec-pinned':''}${_recPickMine?' rec-pickable':''}" id="rec-item-${r.id}">
-      <div class="rec-pin-badge${r.pinned?' active':''}" onclick="toggleRecordPin(${r.id})"><svg viewBox="0 0 384 512"><path d="M32 32C32 14.3 46.3 0 64 0L320 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-29.5 0 10.3 134.1c37.1 21.2 65.8 56.4 78.2 99.7l3.8 13.4c2.8 9.7 .8 20-5.2 28.1S362 352 352 352L32 352c-10 0-19.5-4.7-25.5-12.7s-8-18.4-5.2-28.1L5 297.8c12.4-43.3 41-78.5 78.2-99.7L93.5 64 64 64C46.3 64 32 49.7 32 32zM160 400l64 0 0 112c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-112z"/></svg></div>
-      ${_recPickMine?`<button type="button" class="rec-pick-cover" onclick="pickMine(${r.id})" aria-label="${t('recMinePickHint')}"></button>`:''}
+  const tm=(r.hour!==null&&r.hour!==undefined)?` ${p2(r.hour)}:${(r.minute!==null&&r.minute!==undefined)?p2(r.minute):'--'}`:'';
+  return`<div class="rec-item${mine?' rec-pinned rec-mine-ref':(r.pinned?' rec-pinned':'')}${_recPickMine&&!mine?' rec-pickable':''}" id="rec-item-${r.id}">
+      ${mine?`<div class="rec-pin-badge rec-mine-badge active" aria-hidden="true"><svg viewBox="0 0 448 512"><path d="${REC_CAKE_D}"/></svg></div><div class="rec-mine-top"><span>${t('recMineSlot')}</span><span><button type="button" class="rec-mine-link" onclick="clearMine()">${t('recMineClear')}</button></span></div>`:''}
+      ${mine?'':`<div class="rec-pin-badge${r.pinned?' active':''}" onclick="toggleRecordPin(${r.id})"><svg viewBox="0 0 384 512"><path d="M32 32C32 14.3 46.3 0 64 0L320 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-29.5 0 10.3 134.1c37.1 21.2 65.8 56.4 78.2 99.7l3.8 13.4c2.8 9.7 .8 20-5.2 28.1S362 352 352 352L32 352c-10 0-19.5-4.7-25.5-12.7s-8-18.4-5.2-28.1L5 297.8c12.4-43.3 41-78.5 78.2-99.7L93.5 64 64 64C46.3 64 32 49.7 32 32zM160 400l64 0 0 112c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-112z"/></svg></div>`}
+      ${_recPickMine&&!mine?`<button type="button" class="rec-pick-cover" onclick="pickMine(${r.id})" aria-label="${t('recMinePickHint')}"></button>`:''}
       <div class="rec-item-head">
         <button class="rec-toggle-btn rec-detail-toggle-dummy" id="rec-detail-dummy-${r.id}" disabled>${t('recExpand')}</button>
         <div class="rec-check-wrap"><input type="checkbox" class="rec-check" id="rec-check-${r.id}" onchange="togglePairSel(${r.id},this)"${checkedAttr}></div>
@@ -3510,6 +3518,7 @@ function recordItemHtml(r){
         <button class="rec-toggle-btn rec-detail-toggle" id="rec-detail-btn-${r.id}" onclick="toggleRecordDetail(${r.id})">${t('recExpand')}</button>
         <div class="rec-check-wrap" style="visibility:hidden"><input type="checkbox" class="rec-check" tabindex="-1"></div>
       </div>
+      ${mine?`<div class="rec-mine-date">+${r.year}/${p2(r.month)}/${p2(r.day)}${tm}</div>`:''}
       <div class="rec-detail-wrap collapsed" id="rec-detail-${r.id}">${recordCard(r)}</div>
       <div class="rec-item-actions" id="rec-actions-${r.id}">${recActionsHtml(r.id)}</div>
       <div class="rec-item-confirm" id="rec-confirm-${r.id}"></div>
@@ -3547,12 +3556,15 @@ function renderRecordList(){
   if(!list.length){
     wrap.innerHTML=`<div class="rec-empty">${t('recEmpty')}</div>`;
     document.getElementById('recPairSticky').innerHTML='';
+    document.getElementById('recMineSlot').innerHTML='';
     return;
   }
   // 已勾選要合盤的紀錄整張卡片移到頂端 sticky 區域，跟著合盤按鈕一起浮動；
   // 捲動列表只顯示尚未勾選的（釘選優先，其餘維持原順序）
+  // 我的生日那筆只出現在上方金色卡片（勾選也在那張原地打勾），固定區與列表都不再放它
   const selItems=_pairSel.map(id=>list.find(r=>r.id===id)).filter(Boolean);
-  let nonSelItems=list.filter(r=>!_pairSel.includes(r.id));
+  const stickyItems=selItems.filter(r=>!r.mine);
+  let nonSelItems=list.filter(r=>!_pairSel.includes(r.id)&&!r.mine);
   // 搜尋框只篩選捲動列表，已勾選要合盤的卡片維持固定顯示、不受篩選影響
   if(_recSearchQuery){
     const q=_recSearchQuery.toLowerCase();
@@ -3561,9 +3573,10 @@ function renderRecordList(){
   const pinnedItems=nonSelItems.filter(r=>r.pinned);
   const otherItems=nonSelItems.filter(r=>!r.pinned);
   const ordered=[...pinnedItems,...otherItems];
-  wrap.innerHTML=mineSlotHtml(list)+(ordered.length?ordered.map(r=>recordItemHtml(r)).join(''):`<div class="rec-empty">${t('recSearchEmpty')}</div>`);
+  document.getElementById('recMineSlot').innerHTML=mineSlotHtml(list);
+  wrap.innerHTML=ordered.length?ordered.map(r=>recordItemHtml(r)).join(''):(_recSearchQuery?`<div class="rec-empty">${t('recSearchEmpty')}</div>`:'');
   document.getElementById('recPairSticky').innerHTML=selItems.length>0
-    ?selItems.map(r=>recordItemHtml(r)).join('')+pairFooterHtml(selItems)
+    ?stickyItems.map(r=>recordItemHtml(r)).join('')+pairFooterHtml(selItems)
     :'';
 }
 function pairFooterHtml(selItems){
@@ -3645,24 +3658,29 @@ function pairStageMap(bp,h,mn){
 function relNum(v){return v>12?sumArr(digs(v)):v;}
 
 // 方括號矩陣：a=左+ b=右+ c=左− d=右−
-function relNumMatrix(a,b,c,d,label,sub){
+function relNumMatrix(a,b,c,d,label,sub,top){
   const meta=(label?`<div class="relnum-label">${label}</div>`:'')+(sub?`<div class="relnum-sub">${sub}</div>`:'');
-  return `<div class="relnum-matrix"><div class="relnum">${relNum(a+b)}</div>`+
+  // top：矩陣正上方的小字編號（緣的「靈魂相遇的順序」）；份不傳，維持原樣
+  const head=top?`<div class="relnum-sub">${top}</div>`:'';
+  return `<div class="relnum-matrix">`+head+`<div class="relnum">${relNum(a+b)}</div>`+
   `<div class="relnum-mid"><span class="relnum">${relNum(a+d)}</span><span class="relnum-bracket"><span class="relnum-bkt">[</span><span class="relnum-inner"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span><span class="relnum-bkt">]</span></span><span class="relnum">${relNum(c+b)}</span></div>`+
   `<div class="relnum">${relNum(c+d)}</div>`+meta+`</div>`;
 }
 function relNumBlank(){
-  return `<div class="relnum-matrix relnum-blank"><div class="relnum">0</div><div class="relnum-mid"><span class="relnum">0</span><span class="relnum-bracket"><span class="relnum-bkt">[</span><span class="relnum-inner"><span>0</span><span>0</span><span>0</span><span>0</span></span><span class="relnum-bkt">]</span></span><span class="relnum">0</span></div><div class="relnum">0</div></div>`;
+  return `<div class="relnum-matrix relnum-blank"><div class="relnum">0</div><div class="relnum-mid"><span class="relnum">0</span><span class="relnum-bracket"><span class="relnum-bkt">[</span><span class="relnum-inner"><span>0</span><span>0</span><span>0</span><span>0</span></span><span class="relnum-bkt">]</span></span><span class="relnum">0</span></div><div class="relnum">0</div><div class="relnum-sub">0</div></div>`;
 }
 
-// 緣：九組矩陣（上五下四，編號＝解讀順位 97135／8624）
-const BOND_ROW1=[['老年','老年',9],['中年','中年',7],['青年','青年',1],['少年','少年',3],['幼年','幼年',5]];
-const BOND_ROW2=[['老年','中年',8],['中年','青年',6],['青年','少年',2],['少年','幼年',4]];
+// 緣：九組矩陣（上五下四），每組兩個編號，都是淡灰小字：
+//   下方＝今生相遇後的緣份劇本（相遇起點，從青×青開始）97135／8624
+//   上方＝靈魂相遇的順序（時間起點，從幼×幼照時間走到老×老）97531／8642
+// 欄位：[左階段, 右階段, 今生緣份劇本, 靈魂相遇順序]
+const BOND_ROW1=[['老年','老年',9,9],['中年','中年',7,7],['青年','青年',1,5],['少年','少年',3,3],['幼年','幼年',5,1]];
+const BOND_ROW2=[['老年','中年',8,8],['中年','青年',6,6],['青年','少年',2,4],['少年','幼年',4,2]];
 function renderBondSet(mapL,mapR){
-  const mk=pairs=>'<div class="bond-row">'+pairs.map(([a,b,ord])=>{
+  const mk=pairs=>'<div class="bond-row">'+pairs.map(([a,b,ord,soul])=>{
     const L=mapL[a],R=mapR[b];
     if(!L||!R) return relNumBlank();
-    return relNumMatrix(L.g,R.g,L.l,R.l,'',ord);
+    return relNumMatrix(L.g,R.g,L.l,R.l,'',ord,soul);
   }).join('')+'</div>';
   return mk(BOND_ROW1)+mk(BOND_ROW2);
 }
