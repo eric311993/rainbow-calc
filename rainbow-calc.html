@@ -831,7 +831,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261221v1';
+  window.APP_VERSION='20261221v2';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -3809,7 +3809,7 @@ function renderPairPanel(L,R){
     +`<div class="pair-sec-title">${t('pairRhythmTitle')}</div><div class="pair-sec-sub">${t('pairRhythmSub')}</div>`+rhythmNav+rhythmHtml;
   fitBondRows();
 }
-// 緣：整個緣等比例縮放到剛好填滿面板寬度（任何螢幕、任何生日組合都一樣）；面板打開時才量得到寬度
+// 緣：放得下就維持原本大小（--bs=1，不放大）；超出面板寬度時才等比例縮小到剛好放得下（Eric 2026.12.21）；面板打開時才量得到寬度
 // 不用 scrollWidth（Safari 對兩端有 ::before/::after 的 flex 列量不準）：
 // 直接量這一排所有矩陣與裡面每個字實際佔到的最左～最右，跟可用寬度（扣掉左右內距）比；<1 代表超出
 function _bondSpan(r){let L=Infinity,R=-Infinity;
@@ -3828,10 +3828,12 @@ function fitBondRows(){
   if(!rows.length) return;
   let bs=1;
   const set=v=>{bs=v;cap.style.setProperty('--bs',String(v));};
-  // 以最擠的一排（通常上排 5 個）為準，按比例一次放大／縮小到位，再複查幾次修掉字寬非線性的誤差
+  // 原本大小就放得下（含 2% 安全邊）→ 維持 1，不放大
+  if(_bondWorst(rows)>=1/0.98){_watchBondRows(rows);return;}
+  // 超出：以最擠的一排（通常上排 5 個）為準，按比例一次縮小到位，再複查幾次修掉字寬非線性的誤差
   for(let i=0;i<3;i++) set(bs*_bondWorst(rows));
   // 留 2% 安全邊，避免 Safari 小數像素進位又擠出去；萬一還是超出再逐步縮
-  set(Math.floor(bs*0.98*100)/100);
+  set(Math.min(1,Math.floor(bs*0.98*100)/100));
   for(let i=0;i<10&&_bondWorst(rows)<1;i++) set(Math.floor((bs-0.01)*100)/100);
   _watchBondRows(rows);
 }
@@ -3849,7 +3851,9 @@ function _watchBondRows(rows){
           if(!_bondOpen()) return;
           const rs=[...document.querySelectorAll('#pairCapture .bond-row')];
           if(!rs.length) return;
-          const k=_bondWorst(rs); if(k<1||k>1.06) fitBondRows();
+          const k=_bondWorst(rs),cur=parseFloat(document.getElementById('pairCapture').style.getPropertyValue('--bs'))||1;
+          // 超出就重算；之前縮小過、現在明顯放得下了（例如字型換了、轉向）也重算，看能不能回到原本大小
+          if(k<1||(cur<1&&k>1.06)) fitBondRows();
         }catch(e){}
       });
     });
