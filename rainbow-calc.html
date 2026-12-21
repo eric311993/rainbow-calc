@@ -421,6 +421,15 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 /* 儲存到紀錄（計算頁快捷鍵）：未存＝淡金框；目前生日已在紀錄裡＝一般灰框，點了開紀錄面板 */
 .rec-quick-btn{border-color:var(--l-e8c97a,#e8c97a);background:var(--b-fffdf6,#fffdf6);color:var(--t-555555,#555);white-space:nowrap}
 .rec-quick-btn.saved{border-color:var(--l-bbbbbb,#bbb);background:var(--b-ffffff,#fff);color:var(--t-888888,#888)}
+.rec-qc{display:flex;align-items:center;gap:6px;min-width:0;margin-left:auto}
+.rec-qc-txt{font-size:13px;color:var(--t-8a6d1a,#8a6d1a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rec-qc button{flex:none;width:34px;height:30px;padding:0;border:1px solid var(--l-dddddd,#ddd);border-radius:15px;background:var(--b-ffffff,#fff);color:var(--t-666666,#666);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.rec-qc .rec-qc-yes{background:var(--b-c9a227,#c9a227);border-color:var(--l-c9a227,#c9a227);color:var(--t-ffffff,#fff)}
+.rec-qc svg{width:10px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#recQuickBtn[hidden]{display:none!important}
+.bd-hide-row.qc-on #screenshotBtn{display:none!important}
+.bd-hide-row.qc-on>.rec-qc{grid-column:2/4}
+.rec-quick-btn.upd{border-color:var(--l-d8c48a,#d8c48a);background:var(--b-fff6dc,#fff6dc);color:var(--t-8a6d1a,#8a6d1a);max-width:60vw;overflow:hidden;text-overflow:ellipsis}
 .bd2-hint-row{text-align:right;margin:-2px 0 12px;padding:0 2px}
 .bd2-hint-btn{border:none;background:none;color:var(--t-bbbbbb,#bbb);font-size:11px;letter-spacing:.02em;cursor:pointer;padding:2px;font-family:'M PLUS Rounded 1c',sans-serif}
 .bd2-row{margin-bottom:0}
@@ -601,6 +610,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-group-bar.ov .rec-gchips{padding-right:24px}
 .rec-group-bar.ov.sl .rec-gscroll{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .rec-gchips.two{flex-direction:column;align-items:flex-start;gap:6px}
+.rec-gchips.wrap{flex-wrap:wrap;justify-content:center;flex:1;min-width:0}
 .rec-grow{display:flex;gap:6px}
 .rec-gchip{padding:3px 11px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;background:var(--b-ffffff,#fff);font-size:12px;line-height:1.5;font-family:inherit;color:var(--t-888888,#888);cursor:pointer;white-space:nowrap}
 .rec-gchip .n{margin-left:4px;color:var(--t-bbbbbb,#bbb)}
@@ -624,6 +634,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-gpick-empty{font-size:12px;color:var(--t-bbbbbb,#bbb);margin:4px 0 8px}
 .rec-item-actions .rec-grp-btn{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .rec-item-actions .rec-grp-btn.has{color:var(--t-8a6d1a,#8a6d1a);border-color:var(--l-e8d49a,#e8d49a)}
+.rec-item-actions .rec-grp-btn.open{color:var(--t-8a6d1a,#8a6d1a);border-color:var(--l-d8c48a,#d8c48a);background:var(--b-fff6dc,#fff6dc)}
 /* 合盤 */
 .rec-check{width:16px;height:16px;accent-color:var(--l-b8860b,#b8860b);cursor:pointer;margin:0;display:block}
 .rec-check-wrap{width:24px;display:flex;align-items:center;justify-content:flex-start}
@@ -857,7 +868,7 @@ html.dark input::placeholder,html.dark textarea::placeholder{color:#625e55}
 .ud-icon{width:9px;height:9px;fill:currentColor;margin-left:4px;vertical-align:-1px}
 .bd-hide-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-bottom:12px}
 /* 桌機有截圖鈕時三欄：隱藏生日靠左、截圖正中、儲存到紀錄靠右（手機沒有截圖鈕，維持上面的兩端對齊） */
-@media(min-width:768px){.bd-hide-row{display:grid;grid-template-columns:1fr auto 1fr}.bd-hide-row>#btn-bd-toggle{justify-self:start}.bd-hide-row>#recQuickBtn{justify-self:end}}
+@media(min-width:768px){.bd-hide-row{display:grid;grid-template-columns:1fr auto 1fr}.bd-hide-row>#btn-bd-toggle{justify-self:start}.bd-hide-row>#recQuickBtn,.bd-hide-row>.rec-qc{justify-self:end}}
 .bd2-hint-btn.x-toggle{top:50%;transform:translateY(-50%);font-size:11px}
 </style>
 <script>
@@ -866,7 +877,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261221v6';
+  window.APP_VERSION='20261221v8';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -1208,7 +1219,7 @@ const T={
     recNameInputPh:'姓名或暱稱', recSaveBtn:'儲存這筆生日',
     recNeedDate:'請先輸入生日，再儲存', recSaved:'已儲存',
     recUnnamed:'未命名',
-    recQuickSave:'儲存到紀錄', recQuickSaved:'已存到紀錄 ✓', recDup:'這筆已經存過了', recMineSlot:'我的生日', recMinePick:'點此從紀錄中選擇', recMinePickHint:'點一張紀錄，設為我的生日', recMineClear:'移除',
+    recQuickSave:'儲存到紀錄', recQuickSaved:'已存到紀錄 ✓', recQuickUpdTo:'更新「{n}」', recQuickUpdThis:'更新這筆紀錄', recQuickUpdAsk:'確定更新「{n}」？', recQuickUpdAskThis:'確定更新這筆紀錄？', recQuickUpdated:'已更新 ✓', recDup:'這筆已經存過了', recMineSlot:'我的生日', recMinePick:'點此從紀錄中選擇', recMinePickHint:'點一張紀錄，設為我的生日', recMineClear:'移除',
     recSearchBtn:'搜尋', recEmpty:'尚無紀錄', recExportBtn:'匯出', recImportBtn:'匯入',
     recGroupAll:'全部', recGroupNone:'未分類', recGroupEdit:'編輯', recGroupAddChip:'＋ 分類', recGroupBtn:'分類', recGroupNewPh:'新分類名稱', recGroupAddBtn:'新增', recGroupDone:'完成', recGroupTop:'置頂', recGroupDelConfirm:'移除「{n}」分類？', recGroupPickEmpty:'還沒有分類，在下面新增一個',
     recSearchPh:'搜尋姓名', recSearchEmpty:'沒有符合的紀錄',
@@ -1277,7 +1288,7 @@ const T={
     recNameInputPh:'Name or nickname', recSaveBtn:'Save This Birthday',
     recNeedDate:'Please enter a birthday first', recSaved:'Saved',
     recUnnamed:'Unnamed',
-    recQuickSave:'Save to Records', recQuickSaved:'Saved to Records ✓', recDup:'This birthday is already saved', recMineSlot:'My Birthday', recMinePick:'Tap to choose from your records', recMinePickHint:'Tap a record to set it as your birthday', recMineClear:'Remove',
+    recQuickSave:'Save to Records', recQuickSaved:'Saved to Records ✓', recQuickUpdTo:'Update "{n}"', recQuickUpdThis:'Update this record', recQuickUpdAsk:'Update "{n}"?', recQuickUpdAskThis:'Update this record?', recQuickUpdated:'Updated ✓', recDup:'This birthday is already saved', recMineSlot:'My Birthday', recMinePick:'Tap to choose from your records', recMinePickHint:'Tap a record to set it as your birthday', recMineClear:'Remove',
     recSearchBtn:'Search', recEmpty:'No records yet', recExportBtn:'Export', recImportBtn:'Import',
     recGroupAll:'All', recGroupNone:'Uncategorized', recGroupEdit:'Edit', recGroupAddChip:'+ Category', recGroupBtn:'Category', recGroupNewPh:'New category name', recGroupAddBtn:'Add', recGroupDone:'Done', recGroupTop:'Top', recGroupDelConfirm:'Remove category "{n}"?', recGroupPickEmpty:'No categories yet — add one below',
     recSearchPh:'Search by name', recSearchEmpty:'No matching records',
@@ -3245,24 +3256,23 @@ function openRecordsPanel(){
   document.getElementById('recordsOverlay').classList.add('open');
   paintGroupBar(getRecords(),true); // 面板顯示後才量得到寬度
 }
-// 名字是從紀錄帶進來的（載入紀錄、存檔後帶入、我的生日）→ 主生日年月日改到跟那筆對不上時，清空名字與連結
-// 自己手打的名字不動；只改時分不清空
+// 連結的紀錄：載入的那筆、或剛存的那筆（我的生日自動載入也算）。
+// 改了輸入區（姓名、生日、時分、其他生日、英文姓名）之後不再自動清空，右下角按鈕變成「更新「名字」」，一按就更新這筆；要存成另一個人先按「清空」
 let _nameSrc=null; // {id,name,wc}
-function _nameSrcCheck(){
-  if(!_nameSrc) return;
-  const r=getRecords().find(x=>x.id===_nameSrc.id);
-  const v=id=>parseInt(document.getElementById(id).value,10);
-  if(r&&r.year===v('inputYear')&&r.month===v('inputMonth')&&r.day===v('inputDay')) return;
-  const inNm=document.getElementById('inputName');
-  if(inNm.value.trim()===_nameSrc.name&&_nameSrc.name){
-    inNm.value='';
-    try{syncNameToLr();}catch(e){}
-    _xUser=null;updateMoreBtn();
-  }
-  if(_nameSrc.wc&&JSON.stringify(currentWorkCodeParams())===JSON.stringify(_nameSrc.wc)) loadWorkCode(null);
-  if(_lrRecId===_nameSrc.id) _lrRecId=null;
-  _nameSrc=null;
-  updateQuickSaveBtn();
+function _nameSrcCheck(){updateQuickSaveBtn();}
+function _recLinked(){return _nameSrc?getRecords().find(r=>r.id===_nameSrc.id)||null:null;}
+function _recSameAsInputs(r){
+  const p=currentBirthdayParams();if(!p||!r) return false;
+  const q=currentBd2Params(),nz=v=>(v===undefined||v===null)?null:v;
+  return r.year===p.year&&r.month===p.month&&r.day===p.day&&nz(r.hour)===p.hour&&nz(r.minute)===p.minute
+    &&nz(r.year2)===(q?q.year:null)&&nz(r.month2)===(q?q.month:null)&&nz(r.day2)===(q?q.day:null)&&nz(r.hour2)===(q?q.hour:null)&&nz(r.minute2)===(q?q.minute:null)
+    &&document.getElementById('inputName').value.trim()===recRealName(r)
+    &&JSON.stringify(r.workCode||null)===JSON.stringify(currentWorkCodeParams()||null);
+}
+// 連結的那筆被改過（而且改完不是剛好等於另一筆已存的紀錄）→ 按鈕顯示「更新「名字」」，按了先確認
+function _recLinkedChanged(){
+  const r=_recLinked();
+  return !!(r&&currentBirthdayParams()&&!_recSameAsInputs(r)&&!_recFindCurrent());
 }
 // 清空全部欄位（輸入更多展開後的最下方）：主生日、其他生日、姓名、英文姓名數，並斷開紀錄連結；已存的紀錄不受影響
 function updateClearBtn(){
@@ -3301,12 +3311,63 @@ function _recFindCurrent(nameOverride,noLinked){
 }
 function updateQuickSaveBtn(){
   const b=document.getElementById('recQuickBtn');if(!b) return;
+  closeQuickPop();
+  b.classList.remove('upd');
+  if(_recLinkedChanged()){const nm=recRealName(_recLinked());b.classList.remove('saved');b.classList.add('upd');b.textContent=nm?t('recQuickUpdTo').replace('{n}',nm):t('recQuickUpdThis');return;}
   const saved=!!_recFindCurrent();
   b.classList.toggle('saved',saved);
   b.textContent=t(saved?'recQuickSaved':'recQuickSave');
 }
+// 更新前確認：按了按鈕，原地換成一行「確定更新「名字」？ ✓ ✕」（不跳視窗）；✓ 更新、✕ 或點其他地方取消
+function closeQuickPop(){
+  const c=document.getElementById('recQuickCf');if(c) c.remove();
+  const b=document.getElementById('recQuickBtn');if(b){b.hidden=false;b.parentElement.classList.remove('qc-on');}
+}
+function openUpdConfirm(){
+  const b=document.getElementById('recQuickBtn'),r=_recLinked();if(!b||!r) return;
+  closeQuickPop();
+  const nm=recRealName(r);
+  const c=document.createElement('span');
+  c.id='recQuickCf';c.className='rec-qc';
+  c.innerHTML=`<span class="rec-qc-txt">${nm?t('recQuickUpdAsk').replace('{n}',escapeHtmlRec(nm)):t('recQuickUpdAskThis')}</span><button type="button" class="rec-qc-yes" onclick="updateLinkedRecord()" aria-label="OK"><svg viewBox="0 0 12 14" aria-hidden="true"><polyline points="1.8,7.5 4.8,10.5 10.2,3.5"/></svg></button><button type="button" onclick="closeQuickPop()" aria-label="${t('recDeleteNo')}"><svg viewBox="0 0 12 14" aria-hidden="true"><line x1="2" y1="3" x2="10" y2="11"/><line x1="10" y1="3" x2="2" y2="11"/></svg></button>`;
+  b.hidden=true;b.after(c);b.parentElement.classList.add('qc-on'); // 確認時先收起截圖按鈕，讓出位置
+}
+document.addEventListener('click',e=>{const c=document.getElementById('recQuickCf');if(c&&!c.contains(e.target)&&e.target.id!=='recQuickBtn') closeQuickPop();},true);
+// 更新連結的那筆：覆蓋姓名（欄位空著就沿用原名）、生日、時分、其他生日、英文姓名；
+// 保留 id、分類、釘選、我的生日、建立時間；生日改了的話，新生日底下暫存的回顧表內容併進這筆（同一格以暫存為準）
+function updateLinkedRecord(){
+  closeQuickPop();
+  const list=getRecords(),r=_nameSrc?list.find(x=>x.id===_nameSrc.id):null,p=currentBirthdayParams();
+  if(!r||!p) return;
+  const b=document.getElementById('recQuickBtn');
+  const dup=_recFindCurrent(undefined,true);
+  if(dup&&dup.id!==r.id){if(b){b.textContent=t('recDup');setTimeout(updateQuickSaveBtn,1800);}return;}
+  const draft=_lrLinkedRec(list)?null:_lrNotesGet();
+  const q=currentBd2Params();
+  const nm=document.getElementById('inputName').value.trim();
+  if(nm) r.name=nm;
+  Object.assign(r,{year:p.year,month:p.month,day:p.day,hour:p.hour,minute:p.minute,
+    year2:q?q.year:null,month2:q?q.month:null,day2:q?q.day:null,hour2:q?q.hour:null,minute2:q?q.minute:null});
+  const wc=currentWorkCodeParams();if(wc) r.workCode=wc;else delete r.workCode;
+  if(draft&&Object.keys(draft).length){
+    const n=r.lrNotes||{};
+    Object.keys(draft).forEach(y=>{n[y]=Object.assign({},n[y]||{},draft[y]);});
+    r.lrNotes=n;
+  }
+  r.updatedAt=new Date().toISOString();
+  saveRecordsList(list);
+  if(draft) _lrDraftRemove();
+  _lrRecId=r.id;
+  _nameSrc={id:r.id,name:recRealName(r),wc:r.workCode?currentWorkCodeParams():null};
+  renderRecordList();
+  if(document.body.classList.contains('lr-open')) renderLifeReview();
+  updateQuickSaveBtn();
+  if(b){b.textContent=t('recQuickUpdated');setTimeout(updateQuickSaveBtn,1500);}
+  if(typeof gtag==='function') gtag('event','record_updated');
+}
 function quickSaveRecord(){
   if(!currentBirthdayParams()) return;
+  if(_recLinkedChanged()){openUpdConfirm();return;} // 要存成另一個人：先按「清空」再輸入
   if(_recFindCurrent()){openRecordsPanel();return;}
   // 還沒有名字：打開紀錄面板，游標停在「姓名或暱稱」，填好再存（避免一堆「未命名」）
   if(!_recDefaultName()){openRecordsPanel();const ni=document.getElementById('recNameInput');if(ni) ni.focus();return;}
@@ -3353,6 +3414,7 @@ function saveRecord(){
   // 計算頁的「姓名或暱稱」還空著 → 帶入剛存的名字（跟從紀錄載入一樣）
   const inNm=document.getElementById('inputName');
   if(nameRaw&&!inNm.value.trim()){inNm.value=nameRaw;_nameSrc={id:record.id,name:nameRaw,wc:null};_xUser=null;updateMoreBtn();renderSummaryIfReady();try{syncNameToLr();}catch(e){}}
+  else if(inNm.value.trim()===nameRaw) _nameSrc={id:record.id,name:nameRaw,wc:record.workCode?currentWorkCodeParams():null}; // 輸入區就是這筆 → 連結它，之後改了可以「更新」
   if(document.body.classList.contains('lr-open')) _lrUpdNoteTips();
   document.getElementById('recNameInput').value='';
   setRecMsg(t('recSaved'),'ok');
@@ -3632,6 +3694,9 @@ function layoutGroupRows(c,maxW){
   if(!w[0]) return; // 面板還沒顯示、量不到寬度：先維持一排，面板打開後會重畫
   const one=w.reduce((a,b)=>a+b,0)+gap*(ch.length-1);
   if(one<=maxW) return; // 一排放得下就一排
+  // 照一般換行排兩排就放得下 → 直接換行置中，順序左到右、上到下，不用滑
+  let lines=1,used=0;w.forEach(x=>{if(used&&used+gap+x>maxW){lines++;used=x;}else used+=(used?gap:0)+x;});
+  if(lines<=2){c.classList.add('wrap');return;}
   const r=[document.createElement('div'),document.createElement('div')],len=[0,0];
   r.forEach(x=>x.className='rec-grow');
   ch.forEach((e,i)=>{const k=len[1]<len[0]?1:0;len[k]+=(len[k]?gap:0)+w[i];r[k].appendChild(e);});
@@ -3711,24 +3776,27 @@ function deleteGroup(id){
   if(_recGroup===id) _recGroup='all';
   renderRecordList();
 }
-// 卡片上的「群組」：在卡片下方展開群組勾選，可順手新增群組；按「完成」才重排列表
+// 卡片上的「分類」：在卡片下方展開分類勾選，可順手新增分類；再點一次「分類」按鈕收起，收起時才重排列表
 function openRecGroupPick(id){
   const cf=document.getElementById('rec-confirm-'+id);if(!cf) return;
   if(cf.dataset.gp){closeRecGroupPick(id);return;}
   recResetOthers(id);
   cf.dataset.gp='1';
   cf.innerHTML=recGroupPickHtml(id);
+  _recGrpBtnOpen(id,true);
 }
+// 卡片的「分類」按鈕就是開關：展開時按鈕呈選取狀態，再點一次收起（收起時才重排列表）
+function _recGrpBtnOpen(id,on){const b=document.querySelector('#rec-actions-'+id+' .rec-grp-btn');if(b) b.classList.toggle('open',on);}
 function recGroupPickHtml(id){
   const r=getRecords().find(x=>x.id===id),has=new Set(r&&Array.isArray(r.groups)?r.groups:[]),groups=getGroups();
   const chips=groups.length
     ?`<div class="rec-gpick">${groups.map(g=>`<button type="button" class="rec-gchip${has.has(g.id)?' on':''}" onclick="toggleRecGroup(${id},'${g.id}')">${has.has(g.id)?'✓ ':''}${escapeHtmlRec(g.name)}</button>`).join('')}</div>`
     :`<div class="rec-gpick-empty">${t('recGroupPickEmpty')}</div>`;
-  return chips+`<div class="rec-gpick-add"><input type="text" id="rec-gnew-${id}" placeholder="${t('recGroupNewPh')}" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')addGroupTo(${id})"><button type="button" onclick="addGroupTo(${id})">${t('recGroupAddBtn')}</button></div><div class="rec-gpick-foot"><button type="button" onclick="closeRecGroupPick(${id})">${t('recGroupDone')}</button></div>`;
+  return chips+`<div class="rec-gpick-add"><input type="text" id="rec-gnew-${id}" placeholder="${t('recGroupNewPh')}" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')addGroupTo(${id})"><button type="button" onclick="addGroupTo(${id})">${t('recGroupAddBtn')}</button></div>`;
 }
 function _recGroupPickRefresh(id){
   const cf=document.getElementById('rec-confirm-'+id);if(cf&&cf.dataset.gp) cf.innerHTML=recGroupPickHtml(id);
-  const ac=document.getElementById('rec-actions-'+id);if(ac&&!ac.dataset.cf) ac.innerHTML=recActionsHtml(id);
+  const ac=document.getElementById('rec-actions-'+id);if(ac&&!ac.dataset.cf){ac.innerHTML=recActionsHtml(id);_recGrpBtnOpen(id,!!(cf&&cf.dataset.gp));}
   const list=getRecords();
   paintGroupBar(list);
 }
