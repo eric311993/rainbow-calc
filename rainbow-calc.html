@@ -883,7 +883,7 @@ if(!window.__isNative) document.write('<script async src="https://www.googletagm
 </script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261221v11';
+  window.APP_VERSION='20261222v1';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -1100,6 +1100,7 @@ if(!window.__isNative) document.write('<script async src="https://www.googletagm
   <div style="position:relative;text-align:center;padding:16px 20px 24px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:11px;color:var(--t-bbbbbb,#bbb);letter-spacing:.05em">
     <span style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0">© 2026 Eric CH / <a id="footerStudio" href="https://www.therootshollow.com" target="_blank" style="color:inherit;text-decoration:none;">樹根樹洞</a>·　<a href="https://instagram.com/eric.hypnotist" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none;display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg> @eric.hypnotist</a></span><br>
     <a href="https://www.therootshollow.com" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none">www.therootshollow.com</a>
+    <div style="margin-top:4px"><a id="footerPrivacy" href="https://www.therootshollow.com/calc-privacy.html" target="_blank" style="color:var(--t-bbbbbb,#bbb);text-decoration:none">隱私權政策</a></div>
     <div class="theme-pair" id="themePair" hidden><button type="button" data-m="light" onclick="setThemeMode('light')" aria-label="淺色"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg></button><button type="button" data-m="dark" onclick="setThemeMode('dark')" aria-label="深色"><svg viewBox="0 0 16 16"><path d="M13.6 10.4A6 6 0 0 1 5.6 2.4a6 6 0 1 0 8 8z" fill="currentColor"/></svg></button></div>
     <div id="appVersion" style="margin-top:6px;font-size:10px;color:var(--t-cccccc,#ccc)">版本 20261216v1</div>
   </div>
@@ -1219,7 +1220,7 @@ const T={
     nlBase:'已有連線', nlNoneYet:'（無）', nlOther:'其他連線（{n}）▸', nlHide:'收起其他連線 ▴', nlVia:'可跳脫補成', nlNone:'無法連成', nlTap:'點下方連線，在九宮格上查看', nlMissLb:'原本無', nlMissPost:'的能量，', nlSupLb:'有多的', nlSupPost:'可支援。', nlNoSup:'無', nlMadeOfPre:'由', nlMadeOfPost:'組成', nlSrcI:'先天數', nlSrcP:'後天數', nlSrcD:'主命數', nlSrcPD:'後天/主命數', nlCompJoin:'、', nlCompItem:'{s} {d}', nlFull:'先天完整', nlHi:'高階', nlLo:'低階', nlTbd:'待補', nlNote:'內容依講義整理；「待補」為講義沒有寫到',
     flowYear:'流年', flowMonth:'流月', flowDay:'流日',
     flowTableSuffix:'九年能量波動表',
-    appVersion:'版本', coffee:'☕ 請我喝杯咖啡', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'樹根樹洞',
+    appVersion:'版本', coffee:'☕ 請我喝杯咖啡', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'樹根樹洞', privacy:'隱私權政策', privacyUrl:'https://www.therootshollow.com/calc-privacy.html',
     langBtn:'EN',
     g4:'四次元', g5:'五次元', g6:'六次元以上',
     hideBd:'隱藏生日', showBd:'顯示生日',
@@ -1288,7 +1289,7 @@ const T={
     nlBase:'Complete', nlNoneYet:'(None)', nlOther:'Other Lines ({n}) ▸', nlHide:'Hide Other Lines ▴', nlVia:'Completable by Support', nlNone:'Cannot Be Completed', nlTap:'Tap a line below to see it on the grid', nlMissLb:'Missing', nlMissPost:'energy,', nlSupLb:'surplus', nlSupPost:'can help.', nlNoSup:'None', nlMadeOfPre:'Made of', nlMadeOfPost:'', nlSrcI:'Innate', nlSrcP:'Path', nlSrcD:'Prime', nlSrcPD:'Path/Prime', nlCompJoin:', ', nlCompItem:'{d} ({s})', nlFull:'All Innate', nlHi:'High', nlLo:'Low', nlTbd:'To Be Added', nlNote:'Based on course handouts. "To Be Added" means the handouts don\'t cover it yet.',
     flowYear:'Yearly\nTransit', flowMonth:'Monthly\nTransit', flowDay:'Daily\nTransit',
     flowTableSuffix:'9-Year Energy Rhythm',
-    appVersion:'Version', coffee:'🧋 Buy Me a Bubble Tea', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'The Roots Hollow',
+    appVersion:'Version', coffee:'🧋 Buy Me a Bubble Tea', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'The Roots Hollow', privacy:'Privacy Policy', privacyUrl:'https://www.therootshollow.com/calc-privacy.html#en',
     langBtn:'中文',
     g4:'4D', g5:'5D', g6:'6D+',
     hideBd:'Hide Birthday', showBd:'Show Birthday',
@@ -1448,6 +1449,8 @@ function applyLang(){
   document.getElementById('coffeeBtn').textContent=t('coffee');
   document.getElementById('coffeeBtn').href=t('coffeeUrl');
   document.getElementById('footerStudio').textContent=t('studio');
+  document.getElementById('footerPrivacy').textContent=t('privacy');
+  document.getElementById('footerPrivacy').href=t('privacyUrl');
   document.getElementById('langBtn').textContent=t('langBtn');
   updateThemeBtn();
   const pairLangBtn=document.getElementById('pairLangBtn');
