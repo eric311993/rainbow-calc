@@ -521,6 +521,11 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-field input[type=text]{width:100%;box-sizing:border-box;border:1px solid var(--l-dddddd,#ddd);border-radius:6px;padding:8px 10px;font-size:16px;font-family:inherit;text-align:center}
 .rec-search-wrap{position:relative;display:none}
 .rec-search-wrap.open{display:block}
+.rec-tools{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 20px}
+.rec-tools button{padding:4px 12px;white-space:nowrap}
+.rec-tools.en{gap:6px}
+.rec-tools.en button{padding:4px 8px}
+@media(max-width:360px){.rec-tools,.rec-tools.en{gap:5px}.rec-tools button{padding:4px 9px}.rec-tools.en button{padding:4px 5px}}
 .rec-search-toggle svg{width:11px;height:11px;vertical-align:-1px;margin-right:4px}
 .rec-search-toggle.on{border-color:var(--l-d8c48a,#d8c48a)!important;background:var(--b-fffdf5,#fffdf5)!important;color:var(--t-8a6d1a,#8a6d1a)!important}
 .rec-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:none;background:none;padding:0;font-size:18px;line-height:26px;color:var(--t-bbbbbb,#bbb);cursor:pointer;font-family:inherit;display:none}
@@ -531,6 +536,8 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-save-btn{display:block;width:auto;margin:6px auto 0;padding:9px 28px;border:1px solid var(--l-dddddd,#ddd);border-radius:20px;background:var(--b-ffffff,#fff);color:var(--t-555555,#555);font-size:13px;font-family:inherit;letter-spacing:.1em;cursor:pointer;transition:all .15s}
 .rec-save-btn:hover{border-color:var(--l-bbbbbb,#bbb);color:var(--t-333333,#333)}
 .rec-msg{font-size:12px;margin-top:2px;min-height:10px;text-align:center}
+.rec-imp-msg{margin:-10px 0 14px}
+.rec-imp-msg:empty{display:none}
 .rec-msg.ok{color:var(--t-2e9e5b,#2e9e5b)}
 .rec-msg.err{color:var(--t-c0392b,#c0392b)}
 .rec-item{border:1px solid var(--l-eeeeee,#eee);border-radius:8px;padding:10px 12px;margin-bottom:8px;position:relative}
@@ -609,18 +616,15 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-group-bar.ov .rec-gscroll{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
 .rec-group-bar.ov .rec-gchips{padding-right:24px}
 .rec-group-bar.ov.sl .rec-gscroll{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
-.rec-gchips.two{flex-direction:column;align-items:flex-start;gap:6px}
-.rec-gchips.wrap{flex-wrap:wrap;justify-content:center;flex:1;min-width:0}
-.rec-grow{display:flex;gap:6px}
 .rec-gchip{padding:3px 11px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;background:var(--b-ffffff,#fff);font-size:12px;line-height:1.5;font-family:inherit;color:var(--t-888888,#888);cursor:pointer;white-space:nowrap}
 .rec-gchip .n{margin-left:4px;color:var(--t-bbbbbb,#bbb)}
 .rec-gchip.zero{color:var(--t-bbbbbb,#bbb)}
 .rec-gchip.on{border-color:var(--l-d8c48a,#d8c48a);background:var(--b-fffdf5,#fffdf5);color:var(--t-8a6d1a,#8a6d1a)}
 .rec-gchip.on .n{color:var(--t-b8860b,#b8860b)}
-.rec-gchip-edit{color:var(--t-aaaaaa,#aaa)}
 .rec-gedit{border:1px solid var(--l-eeeeee,#eee);border-radius:8px;padding:10px 12px;margin:0 0 12px}
 .rec-gedit-row,.rec-gpick-add{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.rec-gedit-row input,.rec-gpick-add input{flex:1;min-width:0;font-size:16px;padding:3px 8px;border:1px solid var(--l-dddddd,#ddd);border-radius:6px;font-family:inherit;background:var(--b-ffffff,#fff);color:var(--t-333333,#333)}
+.rec-gedit-row input::placeholder,.rec-gpick-add input::placeholder{line-height:26px}
+.rec-gedit-row input,.rec-gpick-add input{flex:1;min-width:0;box-sizing:border-box;height:28px;line-height:26px;font-size:16px;padding:0 8px;text-align:center;border:1px solid var(--l-dddddd,#ddd);border-radius:6px;font-family:inherit;background:var(--b-ffffff,#fff);color:var(--t-333333,#333)}
 .rec-gedit button,.rec-gpick-add button,.rec-gpick-foot button{flex:none;padding:3px 10px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;background:var(--b-ffffff,#fff);font-size:12px;font-family:inherit;color:var(--t-666666,#666);cursor:pointer;white-space:nowrap}
 .rec-gedit button:disabled{opacity:.35;cursor:default}
 .rec-gedit .rec-garr{padding:3px 7px}
@@ -629,7 +633,6 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-gedit .rec-del{color:var(--t-c0392b,#c0392b);border-color:var(--l-f0d5d0,#f0d5d0)}
 .rec-gedit .rec-del-yes{background:var(--b-c0392b,#c0392b);color:var(--t-ffffff,#fff);border-color:var(--l-c0392b,#c0392b)}
 .rec-gedit-cf{flex:1;min-width:0;font-size:12px;color:var(--t-c0392b,#c0392b);text-align:left}
-.rec-gedit-foot,.rec-gpick-foot{display:flex;justify-content:center;margin-top:8px}
 .rec-gpick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 8px}
 .rec-gpick-empty{font-size:12px;color:var(--t-bbbbbb,#bbb);margin:4px 0 8px}
 .rec-item-actions .rec-grp-btn{max-width:150px;overflow:hidden;text-overflow:ellipsis}
@@ -877,7 +880,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261221v8';
+  window.APP_VERSION='20261221v9';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -1108,12 +1111,14 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
       </div>
       <button class="rec-save-btn" id="recSaveBtn" onclick="saveRecord()">儲存這筆生日</button>
       <div class="rec-msg" id="recMsg"></div>
-      <div class="rec-section-title-row" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 20px">
-        <button id="recSearchBtn" class="rec-search-toggle" onclick="toggleRecSearch()" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><line x1="13" y1="13" x2="18" y2="18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="recSearchBtnText">搜尋</span></button>
-        <button id="recImportBtn" onclick="document.getElementById('recImportFile').click()" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><span id="recImportBtnText">匯入</span></button>
-        <button id="recExportBtn" onclick="exportRecords()" style="padding:4px 14px;border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><span id="recExportBtnText">匯出</span></button>
+      <div class="rec-section-title-row rec-tools">
+        <button id="recSearchBtn" class="rec-search-toggle" onclick="toggleRecSearch()" style="border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><line x1="13" y1="13" x2="18" y2="18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="recSearchBtnText">搜尋</span></button>
+        <button type="button" id="recGroupEditBtn" class="rec-search-toggle" onclick="toggleGroupEdit()" style="border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit">分類</button>
+        <button id="recImportBtn" onclick="document.getElementById('recImportFile').click()" style="border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><span id="recImportBtnText">匯入</span></button>
+        <button id="recExportBtn" onclick="exportRecords()" style="border:1px solid var(--l-dddddd,#ddd);border-radius:14px;font-size:12px;color:var(--t-888888,#888);background:var(--b-ffffff,#fff);cursor:pointer;font-family:inherit"><span id="recExportBtnText">匯出</span></button>
         <input type="file" id="recImportFile" accept="application/json,.json" style="display:none" onchange="importRecordsFile(event)">
       </div>
+      <div class="rec-msg rec-imp-msg" id="recImpMsg"></div>
       <div class="rec-field rec-search-wrap" style="margin-bottom:10px">
         <svg class="rec-search-icon" viewBox="0 0 20 20"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><line x1="13" y1="13" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input type="text" id="recSearchInput" placeholder="搜尋姓名" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="onRecSearchInput(this.value)">
@@ -1221,9 +1226,9 @@ const T={
     recUnnamed:'未命名',
     recQuickSave:'儲存到紀錄', recQuickSaved:'已存到紀錄 ✓', recQuickUpdTo:'更新「{n}」', recQuickUpdThis:'更新這筆紀錄', recQuickUpdAsk:'確定更新「{n}」？', recQuickUpdAskThis:'確定更新這筆紀錄？', recQuickUpdated:'已更新 ✓', recDup:'這筆已經存過了', recMineSlot:'我的生日', recMinePick:'點此從紀錄中選擇', recMinePickHint:'點一張紀錄，設為我的生日', recMineClear:'移除',
     recSearchBtn:'搜尋', recEmpty:'尚無紀錄', recExportBtn:'匯出', recImportBtn:'匯入',
-    recGroupAll:'全部', recGroupNone:'未分類', recGroupEdit:'編輯', recGroupAddChip:'＋ 分類', recGroupBtn:'分類', recGroupNewPh:'新分類名稱', recGroupAddBtn:'新增', recGroupDone:'完成', recGroupTop:'置頂', recGroupDelConfirm:'移除「{n}」分類？', recGroupPickEmpty:'還沒有分類，在下面新增一個',
+    recGroupAll:'全部', recGroupNone:'未分類', recGroupBtn:'分類', recGroupNewPh:'新分類名稱', recGroupAddBtn:'新增', recGroupTop:'置頂', recGroupDelConfirm:'移除「{n}」分類？', recGroupPickEmpty:'還沒有分類，在下面新增一個',
     recSearchPh:'搜尋姓名', recSearchEmpty:'沒有符合的紀錄',
-    recImportSuccess:'已匯入 {n} 筆新紀錄', recImportNone:'沒有新紀錄可匯入（可能已經匯入過）', recImportError:'匯入失敗，檔案格式不正確',
+    recImportSuccess:'已匯入 {n} 筆新紀錄', recImportUpdated:'已更新 {u} 筆紀錄', recImportBoth:'已匯入 {n} 筆新紀錄，更新 {u} 筆', recImportNone:'沒有需要匯入或更新的紀錄', recImportError:'匯入失敗，檔案格式不正確',
     recLoadBtn:'載入', recDeleteBtn:'刪除',
     recDeleteConfirm:'確認刪除此紀錄？', recDeleteConfirmName:'確認刪除{n}？', recDeleteYes:'刪除', recDeleteNo:'取消',
     recExpand:'▼', recCollapse:'▲',
@@ -1290,9 +1295,9 @@ const T={
     recUnnamed:'Unnamed',
     recQuickSave:'Save to Records', recQuickSaved:'Saved to Records ✓', recQuickUpdTo:'Update "{n}"', recQuickUpdThis:'Update this record', recQuickUpdAsk:'Update "{n}"?', recQuickUpdAskThis:'Update this record?', recQuickUpdated:'Updated ✓', recDup:'This birthday is already saved', recMineSlot:'My Birthday', recMinePick:'Tap to choose from your records', recMinePickHint:'Tap a record to set it as your birthday', recMineClear:'Remove',
     recSearchBtn:'Search', recEmpty:'No records yet', recExportBtn:'Export', recImportBtn:'Import',
-    recGroupAll:'All', recGroupNone:'Uncategorized', recGroupEdit:'Edit', recGroupAddChip:'+ Category', recGroupBtn:'Category', recGroupNewPh:'New category name', recGroupAddBtn:'Add', recGroupDone:'Done', recGroupTop:'Top', recGroupDelConfirm:'Remove category "{n}"?', recGroupPickEmpty:'No categories yet — add one below',
+    recGroupAll:'All', recGroupNone:'Uncategorized', recGroupBtn:'Category', recGroupNewPh:'New category name', recGroupAddBtn:'Add', recGroupTop:'Top', recGroupDelConfirm:'Remove category "{n}"?', recGroupPickEmpty:'No categories yet — add one below',
     recSearchPh:'Search by name', recSearchEmpty:'No matching records',
-    recImportSuccess:'Imported {n} new record(s)', recImportNone:'No new records to import (may already be imported)', recImportError:'Import failed, invalid file format',
+    recImportSuccess:'Imported {n} new record(s)', recImportUpdated:'Updated {u} record(s)', recImportBoth:'Imported {n} new, updated {u} record(s)', recImportNone:'Nothing new to import or update', recImportError:'Import failed, invalid file format',
     recLoadBtn:'Load', recDeleteBtn:'Delete',
     recDeleteConfirm:'Delete record?', recDeleteConfirmName:'Delete {n}?', recDeleteYes:'Delete', recDeleteNo:'Cancel',
     recExpand:'▼', recCollapse:'▲',
@@ -3160,6 +3165,34 @@ function exportRecords(){
   if(typeof gtag==='function') gtag('event','records_exported');
 }
 
+// 匯入遇到同一筆（id 相同）時合併，回傳有沒有改到：
+// 姓名、生日、時分、其他生日、英文姓名 → 用較新的那邊（updatedAt，沒有就看 createdAt；一樣新以本機為準）
+// 分類 → 兩邊都保留；回顧表 → 逐格合併，同一格兩邊都有寫用較新的（lrNotesAt）；我的生日、釘選維持本機
+function mergeImportedRecord(r,im,groupOrder){
+  const before=JSON.stringify(r),at=x=>String(x.updatedAt||x.createdAt||'');
+  if(at(im)>at(r)){
+    ['name','year','month','day','hour','minute','year2','month2','day2','hour2','minute2'].forEach(k=>{r[k]=im[k]===undefined?null:im[k];});
+    if(!r.name) r.name=t('recUnnamed');
+    if(im.workCode) r.workCode=im.workCode;else delete r.workCode;
+    if(im.updatedAt) r.updatedAt=im.updatedAt;
+  }
+  if(Array.isArray(im.groups)){
+    const gs=new Set([...(Array.isArray(r.groups)?r.groups:[]),...im.groups]);
+    const ids=groupOrder.filter(id=>gs.has(id));
+    if(ids.length) r.groups=ids;
+  }
+  const src=im.lrNotes||{},sAt=im.lrNotesAt||{};
+  Object.keys(src).forEach(y=>_LR_NOTE_KEYS.forEach(k=>{
+    const v=(src[y]||{})[k];if(!v) return;
+    const cur=((r.lrNotes||{})[y]||{})[k],a=(sAt[y]||{})[k]||'',b=((r.lrNotesAt||{})[y]||{})[k]||'';
+    if(cur===v||(cur&&a<=b)) return;
+    if(!r.lrNotes) r.lrNotes={};
+    if(!r.lrNotes[y]) r.lrNotes[y]={};
+    r.lrNotes[y][k]=v;
+    if(a){if(!r.lrNotesAt) r.lrNotesAt={};if(!r.lrNotesAt[y]) r.lrNotesAt[y]={};r.lrNotesAt[y][k]=a;}
+  }));
+  return JSON.stringify(r)!==before;
+}
 function importRecordsFile(event){
   const file=event.target.files[0];
   if(!file) return;
@@ -3180,27 +3213,34 @@ function importRecordsFile(event){
       saveGroups(groups);
       imported.forEach(r=>{if(r&&Array.isArray(r.groups)){const ids=r.groups.map(id=>gmap[id]).filter(Boolean);if(ids.length) r.groups=[...new Set(ids)];else delete r.groups;}});
       const existing=getRecords();
-      const existingIds=new Set(existing.map(r=>r.id));
-      let addedCount=0;
+      const byId=new Map(existing.map(r=>[r.id,r])),groupOrder=groups.map(g=>g.id);
+      const linked=_recLinked(),linkedClean=!!linked&&_recSameAsInputs(linked); // 畫面上正是這筆、沒有未存的修改
+      let addedCount=0,updatedCount=0,linkedUpdated=false;
       let hasMine=existing.some(r=>r.mine); // 「我的生日」只能有一筆：本機已設定就以本機為準
       imported.forEach(r=>{
-        if(r&&typeof r==='object'&&r.year&&r.month&&r.day&&!existingIds.has(r.id)){
+        if(r&&typeof r==='object'&&r.year&&r.month&&r.day){
+          const same=byId.get(r.id);
+          if(same){
+            if(mergeImportedRecord(same,r,groupOrder)){updatedCount++;if(linked&&linked.id===r.id) linkedUpdated=true;}
+            return;
+          }
           if(r.mine){if(hasMine) delete r.mine;else hasMine=true;}
           existing.push(r);
-          existingIds.add(r.id);
+          byId.set(r.id,r);
           addedCount++;
         }
       });
       saveRecordsList(existing);
-      renderRecordList();
-      if(addedCount>0){
-        setRecMsg(t('recImportSuccess').replace('{n}',addedCount),'ok');
+      if(linkedUpdated&&linkedClean){loadRecord(linked.id);openRecordsPanel();} // 畫面上的資料跟著換成更新後的
+      else{renderRecordList();if(document.body.classList.contains('lr-open')) renderLifeReview();}
+      if(addedCount||updatedCount){
+        setRecMsg(t(!updatedCount?'recImportSuccess':(addedCount?'recImportBoth':'recImportUpdated')).replace('{n}',addedCount).replace('{u}',updatedCount),'ok',true);
         if(typeof gtag==='function') gtag('event','records_imported');
       } else {
-        setRecMsg(t('recImportNone'),'err');
+        setRecMsg(t('recImportNone'),'err',true);
       }
     }catch(err){
-      setRecMsg(t('recImportError'),'err');
+      setRecMsg(t('recImportError'),'err',true);
     }
     event.target.value='';
   };
@@ -3291,6 +3331,7 @@ function clearAllFields(){
   updateQuickSaveBtn();
   if(document.body.classList.contains('lr-open')) renderLifeReview();
   if(typeof gtag==='function') gtag('event','fields_cleared');
+  document.getElementById('inputYear').focus(); // 清空後直接輸入下一個人；要在點擊當下同步呼叫，iPhone 才會跳出鍵盤
 }
 function _recDefaultName(){
   const _lrNm=document.body.classList.contains('lr-open')?document.getElementById('lrName').value.trim():'';
@@ -3351,8 +3392,10 @@ function updateLinkedRecord(){
   const wc=currentWorkCodeParams();if(wc) r.workCode=wc;else delete r.workCode;
   if(draft&&Object.keys(draft).length){
     const n=r.lrNotes||{};
+    const old=JSON.parse(JSON.stringify(n));
     Object.keys(draft).forEach(y=>{n[y]=Object.assign({},n[y]||{},draft[y]);});
     r.lrNotes=n;
+    _lrStamp(r,old,n);
   }
   r.updatedAt=new Date().toISOString();
   saveRecordsList(list);
@@ -3378,10 +3421,13 @@ function quickSaveRecord(){
 function closeRecordsPanel(){
   document.getElementById('recordsOverlay').classList.remove('open');
 }
-function setRecMsg(text,type){
-  const el=document.getElementById('recMsg');
-  el.textContent=text;
-  el.className='rec-msg'+(type?' '+type:'');
+// 儲存相關的訊息在「儲存這筆生日」下面；匯入的訊息（imp）在「搜尋／匯入／匯出」下面。一次只顯示一個
+function setRecMsg(text,type,imp){
+  const a=document.getElementById('recMsg'),b=document.getElementById('recImpMsg');
+  a.textContent=imp?'':text;
+  a.className='rec-msg'+(!imp&&type?' '+type:'');
+  b.textContent=imp?text:'';
+  b.className='rec-msg rec-imp-msg'+(imp&&type?' '+type:'');
 }
 
 function saveRecord(){
@@ -3568,7 +3614,7 @@ function askClearRecNotes(id){
 function clearRecNotes(id){
   const list=getRecords(),r=list.find(x=>x.id===id);
   if(!r) return;
-  delete r.lrNotes;
+  delete r.lrNotes;delete r.lrNotesAt;
   saveRecordsList(list);
   renderRecordList();
   if(id===_lrRecId&&document.body.classList.contains('lr-open')) renderLifeReview();
@@ -3667,13 +3713,13 @@ function recInGroup(r,gid,valid){
 function recMatchSearch(r){
   return !_recSearchQuery||String(r.name).toLowerCase().includes(_recSearchQuery.toLowerCase());
 }
-// 標籤列：全部／各群組／未分類（有才顯示）／編輯；人數跟著搜尋結果變
+// 標籤列：全部／各群組／未分類（有才顯示），固定一排、放不下左右滑；人數跟著搜尋結果變。沒有分類時整排不顯示。編輯入口是上面那排的「分類」按鈕（#recGroupEditBtn）
 function groupBarHtml(list){
   const groups=getGroups(),valid=new Set(groups.map(g=>g.id));
   if(_recGroup!=='all'&&_recGroup!=='none'&&!valid.has(_recGroup)) _recGroup='all';
   if(!groups.length){
     if(_recGroup==='none') _recGroup='all';
-    return _recGEdit?'':`<div class="rec-gscroll" id="recGScroll"><div class="rec-gchips"><button type="button" class="rec-gchip rec-gchip-edit" onclick="toggleGroupEdit()">${t('recGroupAddChip')}</button></div></div>`;
+    return '';
   }
   const m=list.filter(recMatchSearch);
   const chip=(gid,label)=>{
@@ -3683,26 +3729,9 @@ function groupBarHtml(list){
   let h=chip('all',t('recGroupAll'));
   groups.forEach(g=>{h+=chip(g.id,escapeHtmlRec(g.name));});
   if(_recGroup==='none'||list.some(r=>recInGroup(r,'none',valid))) h+=chip('none',t('recGroupNone'));
-  h+=`<button type="button" class="rec-gchip rec-gchip-edit${_recGEdit?' on':''}" onclick="toggleGroupEdit()">${t('recGroupEdit')}</button>`;
   return `<div class="rec-gscroll" id="recGScroll"><div class="rec-gchips">${h}</div></div>`;
 }
-// 兩排：依序把下一個標籤放到目前比較短的那一排（一樣長放上排），兩排各自緊密排列；
-// 結果是排在前面的群組都在左邊、一打開就看得到（順序大致是上、下、上、下往右）
-function layoutGroupRows(c,maxW){
-  const ch=[...c.children];if(!ch.length) return;
-  const gap=6,w=ch.map(e=>e.offsetWidth);
-  if(!w[0]) return; // 面板還沒顯示、量不到寬度：先維持一排，面板打開後會重畫
-  const one=w.reduce((a,b)=>a+b,0)+gap*(ch.length-1);
-  if(one<=maxW) return; // 一排放得下就一排
-  // 照一般換行排兩排就放得下 → 直接換行置中，順序左到右、上到下，不用滑
-  let lines=1,used=0;w.forEach(x=>{if(used&&used+gap+x>maxW){lines++;used=x;}else used+=(used?gap:0)+x;});
-  if(lines<=2){c.classList.add('wrap');return;}
-  const r=[document.createElement('div'),document.createElement('div')],len=[0,0];
-  r.forEach(x=>x.className='rec-grow');
-  ch.forEach((e,i)=>{const k=len[1]<len[0]?1:0;len[k]+=(len[k]?gap:0)+w[i];r[k].appendChild(e);});
-  c.classList.add('two');c.append(r[0],r[1]);
-}
-// 畫標籤列：保留橫向捲動位置；量得到超出寬度才加 .ov（顯示 ▼ 與右緣淡出），選中的群組捲進畫面
+// 畫標籤列：保留橫向捲動位置；量得到超出寬度才加 .ov（右緣淡出），選中的群組捲進畫面
 function paintGroupBar(list,scrollToOn){
   const bar=document.getElementById('recGroupBar');
   const old=document.getElementById('recGScroll'),left=old?old.scrollLeft:0;
@@ -3710,7 +3739,6 @@ function paintGroupBar(list,scrollToOn){
   bar.innerHTML=html;
   bar.classList.remove('ov');
   const sc=document.getElementById('recGScroll');if(!sc) return;
-  layoutGroupRows(sc.firstElementChild,sc.clientWidth);
   sc.scrollLeft=left;
   // 往右滑過之後左緣也淡出，看得出左邊還有
   sc.onscroll=()=>bar.classList.toggle('sl',sc.scrollLeft>2);
@@ -3731,7 +3759,7 @@ function groupEditHtml(){
   if(!_recGEdit) return '';
   const groups=getGroups();
   const rows=groups.map((g,i)=>`<div class="rec-gedit-row" id="rec-grow-${g.id}">${groupEditRowInner(g,i,groups.length)}</div>`).join('');
-  return `<div class="rec-gedit">${rows}<div class="rec-gedit-row"><input type="text" id="recGroupNew" placeholder="${t('recGroupNewPh')}" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')addGroup()"><button type="button" onclick="addGroup()">${t('recGroupAddBtn')}</button></div><div class="rec-gedit-foot"><button type="button" onclick="toggleGroupEdit()">${t('recGroupDone')}</button></div></div>`;
+  return `<div class="rec-gedit">${rows}<div class="rec-gedit-row"><input type="text" id="recGroupNew" placeholder="${t('recGroupNewPh')}" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')addGroup()"><button type="button" onclick="addGroup()">${t('recGroupAddBtn')}</button></div></div>`;
 }
 function groupEditRowInner(g,i,n){
   return `<input type="text" value="${escapeHtmlRec(g.name)}" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" onchange="renameGroup('${g.id}',this)" onkeydown="if(event.key==='Enter')this.blur()"><button type="button" class="rec-garr rec-gtop" onclick="moveGroup('${g.id}',-99)"${i?'':' disabled'} aria-label="${t('recGroupTop')}"><svg viewBox="0 0 12 14" aria-hidden="true"><line x1="1.5" y1="1.5" x2="10.5" y2="1.5"/><line x1="6" y1="13" x2="6" y2="5"/><polyline points="2.5,8.5 6,5 9.5,8.5"/></svg></button><button type="button" class="rec-garr" onclick="moveGroup('${g.id}',-1)"${i?'':' disabled'} aria-label="up"><svg viewBox="0 0 12 14" aria-hidden="true"><line x1="6" y1="13" x2="6" y2="2"/><polyline points="2.5,5.5 6,2 9.5,5.5"/></svg></button><button type="button" class="rec-garr" onclick="moveGroup('${g.id}',1)"${i<n-1?'':' disabled'} aria-label="down"><svg viewBox="0 0 12 14" aria-hidden="true"><line x1="6" y1="1" x2="6" y2="12"/><polyline points="2.5,8.5 6,12 9.5,8.5"/></svg></button><button type="button" class="rec-garr rec-del" onclick="askDeleteGroup('${g.id}')" aria-label="${t('recDeleteYes')}"><svg viewBox="0 0 12 14" aria-hidden="true"><line x1="2" y1="3" x2="10" y2="11"/><line x1="10" y1="3" x2="2" y2="11"/></svg></button>`;
@@ -3858,6 +3886,7 @@ function renderRecordList(keepGroupEdit){
   const wrap=document.getElementById('recList');
   _pairSel=_pairSel.filter(id=>list.some(r=>r.id===id));
   paintGroupBar(list,_recGScrollTo);_recGScrollTo=false;
+  {const b=document.getElementById('recGroupEditBtn');b.textContent=t('recGroupBtn');b.classList.toggle('on',_recGEdit);b.hidden=!list.length;b.parentElement.classList.toggle('en',lang==='en');}
   if(keepGroupEdit!==true) document.getElementById('recGroupEdit').innerHTML=list.length?groupEditHtml():'';
   if(!list.length){
     wrap.innerHTML=`<div class="rec-empty">${t('recEmpty')}</div>`;
@@ -5160,11 +5189,23 @@ function _lrNotesGet(){
   const k=_lrBdKey();if(!k) return {};
   try{return JSON.parse(localStorage.getItem('lrNotesDraft:'+k))||{};}catch(e){return {};}
 }
+// 記下每一格的修改時間 lrNotesAt:{西元年:{w,l,s}}，匯入合併時判斷同一格哪邊較新；清空的格子拿掉時間
+function _lrStamp(r,old,now){
+  const at=r.lrNotesAt||{},ts=new Date().toISOString();
+  new Set([...Object.keys(old),...Object.keys(now)]).forEach(y=>_LR_NOTE_KEYS.forEach(k=>{
+    const a=(old[y]||{})[k]||'',b=(now[y]||{})[k]||'';
+    if(a===b) return;
+    if(b){(at[y]=at[y]||{})[k]=ts;}
+    else if(at[y]){delete at[y][k];if(!Object.keys(at[y]).length) delete at[y];}
+  }));
+  if(Object.keys(at).length) r.lrNotesAt=at;else delete r.lrNotesAt;
+}
 function _lrNotesPut(notes){
   const has=Object.keys(notes).length>0;
   const list=getRecords(),r=_lrLinkedRec(list);
   if(r){
-    if(has) r.lrNotes=notes; else delete r.lrNotes;
+    _lrStamp(r,r.lrNotes||{},notes);
+    if(has) r.lrNotes=notes; else {delete r.lrNotes;delete r.lrNotesAt;}
     saveRecordsList(list);
     return;
   }
