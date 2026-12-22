@@ -880,7 +880,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
   // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
-  window.APP_VERSION='20261221v9';
+  window.APP_VERSION='20261221v10';
   // 上下展開／上下收合用的圖示：兩個三角往外（菱形）＝展開，兩個三角往內（沙漏）＝收起；顏色跟著文字
   const ICON_EXPAND='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.5 L8.5 4.2 H1.5 Z M5 9.5 L8.5 5.8 H1.5 Z"/></svg>';
   const ICON_COLLAPSE='<svg class="ud-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5 H8.5 L5 4.2 Z M1.5 9.5 H8.5 L5 5.8 Z"/></svg>';
@@ -4347,7 +4347,7 @@ const SOUL_DIMENSION_REF=[
   {n:3,title:'第三次元',desc:'物質與相似星光界，直線時空為基礎的實相，是人類意識所在的領域。'},
   {n:4,title:'第四次元',desc:'意識與感情並存的二元性次元，基督意識初步階段，有指導靈天使陪伴或驅策成長。'},
   {n:5,title:'第五次元',desc:'光明與黑暗仍存，但意識漸漸能理解包容二元對立。心電感應，清醒夢等神通力皆來自此次元。'},
-  {n:6,title:'第六次元',desc:'大天使默基瑟德所在的次元，自此以上唯有光明無黑暗。彩虹數字所定義的高我所在的次元。'},
+  {n:6,title:'第六次元',desc:'大天使默基瑟德所在的次元，光明與黑暗仍並存，要到第七次元才只有光明。彩虹數字所定義的高我所在的次元。'},
   {n:7,title:'第七次元',desc:'聖音與聖樂的領域，生命體以和聲作為本質表達，形成流動的立體圖像。同一靈魂家族成員可體驗合一而仍保有個別特性。'},
   {n:8,title:'第八次元',desc:'特徵為純然的顏色與流動圖像，生命體彼此交融、無法辨識自我與他人差異，大愛在此產生，也稱渾沌之境。'},
   {n:9,title:'第九次元',desc:'聖火柱、光柱的起始點，是仍有「分裂」存在的最後次元。形相僅有極精細光柱或平行光束，是米大隆意識的領域，人類意識能企及的最高次元。'},
@@ -4378,7 +4378,7 @@ const SOUL_DIMENSION_REF_EN=[
   {n:3,title:'3D',desc:'Physical and quasi-astral realm; reality based on linear time-space — the realm of human consciousness.'},
   {n:4,title:'4D',desc:'A dual-polarity dimension where consciousness and emotion coexist — the dawn of Christ Consciousness, with angelic guides accompanying or driving growth.'},
   {n:5,title:'5D',desc:'Light and dark still coexist, but consciousness begins to understand and embrace this duality. Telepathy, lucid dreaming, and other psychic abilities all originate from this dimension.'},
-  {n:6,title:'6D',desc:'Home of Archangel Melchizedek — from here onward, only light exists, no darkness. The dimension of the Higher Self as defined in Rainbow Numerology.'},
+  {n:6,title:'6D',desc:'Home of Archangel Melchizedek — light and darkness still coexist here; only from 7D onward is there light alone. The dimension of the Higher Self as defined in Rainbow Numerology.'},
   {n:7,title:'7D',desc:'Realm of sacred sound and music; beings express through harmony, forming flowing three-dimensional forms. Purely the domain of Melchizedek Consciousness.'},
   {n:8,title:'8D',desc:'Marked by pure color and flowing imagery; beings merge into one another, unable to distinguish self from other — where great love arises.'},
   {n:9,title:'9D',desc:'The origin point of the sacred pillar of light; the last dimension where "separation" still exists. Beings take the form of fine light-beams or parallel light-rays. Home of Metatron Consciousness — the furthest reach of human consciousness.'},
@@ -4701,7 +4701,7 @@ function openSoulRefModal(){
       ${r.note?`<div style="color:var(--t-666666,#666);font-size:11px;margin-top:2px">${r.note}</div>`:''}
     </div>`
   ).join('');
-  const dimColWidth=lang==='en'?'':'width:7.2em;';
+  const dimColWidth=lang==='en'?'width:4em;':'width:7.2em;';
   const dimTbody=document.getElementById('soulRefDimTable');
   dimTbody.innerHTML=dimData.map(r=>
     `<tr style="border-bottom:1px solid var(--l-eeeeee,#eee)"><td colspan="2" style="padding:5px 4px;font-weight:600;white-space:nowrap;${dimColWidth}text-align:center;vertical-align:top">${r.title}</td><td style="padding:5px 4px;color:var(--t-666666,#666);font-size:11px">${r.desc}</td></tr>`
